@@ -13,12 +13,12 @@ import {
   useMap,
 } from "@/components/map";
 import {
-  AREA_FILES,
   fetchCamerasGeoJson,
-  fetchGeoJson,
   fetchHaiphongGeoJson,
   fetchHeadquarters,
+  fetchObjectGroupGeoJson,
   IHeadquarter,
+  MAP_OBJECT_GROUPS,
   SATELLITE_MAP_STYLE,
 } from "@/libs/data";
 
@@ -39,48 +39,102 @@ const TYPE_COLORS: Record<string, string> = {
 const DEFAULT_COLOR = "#f59e0b";
 const HQ_COLOR = "#a855f7";
 
-function isPointInRing(point: [number, number], ring: [number, number][]): boolean {
-  const [x, y] = point;
+type Ring = [number, number][];
+type PolygonIndex = { bbox: [number, number, number, number]; polygon: Ring[] };
+
+function isPointInRing([x, y]: [number, number], ring: Ring): boolean {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const xi = ring[i][0], yi = ring[i][1];
-    const xj = ring[j][0], yj = ring[j][1];
-    const intersect = yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
-    if (intersect) inside = !inside;
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
   }
   return inside;
 }
 
-function isPointInPolygon(point: [number, number], polygonCoords: [number, number][][]): boolean {
-  if (!polygonCoords || polygonCoords.length === 0) return false;
-  if (!isPointInRing(point, polygonCoords[0])) return false;
-  for (let i = 1; i < polygonCoords.length; i++) {
-    if (isPointInRing(point, polygonCoords[i])) return false;
-  }
-  return true;
-}
-
-function isPointInMultiPolygon(point: [number, number], multiPolygonCoords: [number, number][][][]): boolean {
-  if (!multiPolygonCoords) return false;
-  for (const polygonCoords of multiPolygonCoords) {
-    if (isPointInPolygon(point, polygonCoords)) return true;
-  }
-  return false;
-}
-
-function isPointInGeoJSON(point: [number, number], geojson: any): boolean {
-  if (!geojson || !point) return false;
-  const features = geojson.type === "FeatureCollection" ? geojson.features : [geojson];
-  for (const feature of features) {
+/** Tách mọi Polygon/MultiPolygon thành danh sách polygon kèm bbox để lọc nhanh. */
+function buildPolygonIndex(geojson: GeoJSON.FeatureCollection): PolygonIndex[] {
+  const index: PolygonIndex[] = [];
+  for (const feature of geojson.features) {
     const geom = feature.geometry;
-    if (!geom) continue;
-    if (geom.type === "Polygon") {
-      if (isPointInPolygon(point, geom.coordinates)) return true;
-    } else if (geom.type === "MultiPolygon") {
-      if (isPointInMultiPolygon(point, geom.coordinates)) return true;
+    const polygons: Ring[][] =
+      geom?.type === "Polygon"
+        ? [geom.coordinates as Ring[]]
+        : geom?.type === "MultiPolygon"
+          ? (geom.coordinates as Ring[][])
+          : [];
+    for (const polygon of polygons) {
+      if (!polygon[0]?.length) continue;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const [x, y] of polygon[0]) {
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+      index.push({ bbox: [minX, minY, maxX, maxY], polygon });
     }
   }
-  return false;
+  return index;
+}
+
+function isPointInPolygonIndex(point: [number, number], index: PolygonIndex[]): boolean {
+  const [x, y] = point;
+  return index.some(({ bbox, polygon }) => {
+    if (x < bbox[0] || y < bbox[1] || x > bbox[2] || y > bbox[3]) return false;
+    if (!isPointInRing(point, polygon[0])) return false;
+    return !polygon.slice(1).some((hole) => isPointInRing(point, hole));
+  });
+}
+
+function ringAreaCentroid(ring: Ring): { area: number; center: [number, number] } {
+  let area = 0, cx = 0, cy = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [x0, y0] = ring[j];
+    const [x1, y1] = ring[i];
+    const cross = x0 * y1 - x1 * y0;
+    area += cross;
+    cx += (x0 + x1) * cross;
+    cy += (y0 + y1) * cross;
+  }
+  area /= 2;
+  if (Math.abs(area) < 1e-12) return { area: 0, center: ring[0] };
+  return { area: Math.abs(area), center: [cx / (6 * area), cy / (6 * area)] };
+}
+
+/** Mỗi feature (vd. một phường/xã, kể cả nhiều đảo) → đúng 1 điểm đặt nhãn, ở tâm phần lớn nhất. */
+function buildLabelPoints(geojson: GeoJSON.FeatureCollection): GeoJSON.FeatureCollection<GeoJSON.Point> {
+  const features: GeoJSON.Feature<GeoJSON.Point>[] = [];
+  for (const feature of geojson.features) {
+    const geom = feature.geometry;
+    const polygons: Ring[][] =
+      geom?.type === "Polygon" ? [geom.coordinates as Ring[]] : geom?.type === "MultiPolygon" ? (geom.coordinates as Ring[][]) : [];
+    let best: { area: number; center: [number, number]; polygon: Ring[] } | null = null;
+    for (const polygon of polygons) {
+      if (!polygon[0]?.length) continue;
+      const result = ringAreaCentroid(polygon[0]);
+      if (!best || result.area > best.area) best = { ...result, polygon };
+    }
+    if (!best) continue;
+    // Tâm của hình lõm có thể rơi ra ngoài → dùng một đỉnh của polygon thay thế.
+    const index = [{ bbox: [-Infinity, -Infinity, Infinity, Infinity] as [number, number, number, number], polygon: best.polygon }];
+    const center = isPointInPolygonIndex(best.center, index) ? best.center : best.polygon[0][0];
+    features.push({ type: "Feature", properties: { label: feature.properties?.label ?? "" }, geometry: { type: "Point", coordinates: center } });
+  }
+  return { type: "FeatureCollection", features };
+}
+
+const ALL_GROUP_ID = "all";
+
+/** Trụ sở công an của từng phường/xã, lấy từ trường tru_so_cong_an ("vĩ độ, kinh độ"). */
+function buildPoliceHeadquarters(geojson: GeoJSON.FeatureCollection): IHeadquarter[] {
+  return geojson.features.flatMap((feature, index) => {
+    const props = feature.properties ?? {};
+    const [lat, lng] = String(props.tru_so_cong_an ?? "").split(",").map((part) => Number.parseFloat(part));
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return [];
+    const name = `Công an ${String(props.loai ?? "").toLowerCase()} ${props.label}`;
+    return [{ id: index, name, lat, lng }];
+  });
 }
 
 function getGeoJSONBounds(geojson: any): [[number, number], [number, number]] | null {
@@ -215,9 +269,11 @@ export function CameraMapPage() {
   const [selectedHQ, setSelectedHQ] = React.useState<IHeadquarter | null>(null);
   const [headquarters, setHeadquarters] = React.useState<IHeadquarter[]>([]);
   const [hiddenTypes, setHiddenTypes] = React.useState<Set<string>>(new Set());
-  const [selectedDiaBan, setSelectedDiaBan] = React.useState<string | null>(null);
-  const [diaBanBoundary, setDiaBanBoundary] = React.useState<any>(null);
-  const [isLoadingDiaBan, setIsLoadingDiaBan] = React.useState(false);
+  const [selectedGroupId, setSelectedGroupId] = React.useState<string>(ALL_GROUP_ID);
+  // Công tắc "Phường/xã loại 1" trong chú giải: chỉ vẽ địa giới, không lọc camera.
+  const [showBoundary, setShowBoundary] = React.useState(false);
+  const [groupGeojsonCache, setGroupGeojsonCache] = React.useState<Record<string, GeoJSON.FeatureCollection>>({});
+  const [isLoadingGroup, setIsLoadingGroup] = React.useState(false);
   const [isLegendOpen, setIsLegendOpen] = React.useState(true);
 
   React.useEffect(() => {
@@ -246,28 +302,66 @@ export function CameraMapPage() {
       });
   }, []);
 
-  React.useEffect(() => {
-    if (!selectedDiaBan) {
-      setDiaBanBoundary(null);
-      return;
-    }
+  const selectedGroup = React.useMemo(
+    () => MAP_OBJECT_GROUPS.find((group) => group.id === selectedGroupId) ?? null,
+    [selectedGroupId]
+  );
+  const selectedGroupGeojson = selectedGroup ? groupGeojsonCache[selectedGroup.id] ?? null : null;
+  // Nhóm có địa giới để vẽ: nhóm đang chọn, hoặc (ở chế độ "Khảo sát đợt 2") nhóm vùng đầu tiên.
+  const boundaryGroup = selectedGroup ?? MAP_OBJECT_GROUPS.find((group) => group.geometry === "area") ?? null;
+  const boundaryGeojson = boundaryGroup ? groupGeojsonCache[boundaryGroup.id] ?? null : null;
+  const groupToLoad = selectedGroup ?? (showBoundary ? boundaryGroup : null);
+  // Chỉ zoom tới nhóm khi người dùng chủ động chọn (không zoom ở lần tải đầu).
+  const fitOnLoadRef = React.useRef(false);
 
-    setIsLoadingDiaBan(true);
-    fetchGeoJson("DiaBan", selectedDiaBan)
+  React.useEffect(() => {
+    if (!groupToLoad || groupGeojsonCache[groupToLoad.id]) return;
+
+    let cancelled = false;
+    setIsLoadingGroup(true);
+    fetchObjectGroupGeoJson(groupToLoad)
       .then((res) => {
-        setDiaBanBoundary(res);
-        const bounds = getGeoJSONBounds(res);
+        if (cancelled) return;
+        setGroupGeojsonCache((previous) => ({ ...previous, [groupToLoad.id]: res }));
+        const bounds = fitOnLoadRef.current ? getGeoJSONBounds(res) : null;
+        fitOnLoadRef.current = false;
         if (bounds && mapRef.current) {
           mapRef.current.fitBounds(bounds, { padding: 60, duration: 1000 });
         }
       })
       .catch((err) => {
-        console.error(`Failed to load DiaBan GeoJSON for ${selectedDiaBan}`, err);
+        console.error(`Failed to load object group ${groupToLoad.label}`, err);
       })
       .finally(() => {
-        setIsLoadingDiaBan(false);
+        if (!cancelled) setIsLoadingGroup(false);
       });
-  }, [selectedDiaBan]);
+    return () => {
+      cancelled = true;
+    };
+  }, [groupToLoad, groupGeojsonCache]);
+
+  // "Khảo sát đợt 2": trụ sở chung. Nhóm phường/xã: trụ sở công an của từng phường/xã trong nhóm.
+  const visibleHeadquarters = React.useMemo(() => {
+    if (!selectedGroup) return headquarters;
+    if (selectedGroup.geometry !== "area" || !selectedGroupGeojson) return [];
+    return buildPoliceHeadquarters(selectedGroupGeojson);
+  }, [selectedGroup, selectedGroupGeojson, headquarters]);
+
+  const handleGroupChange = React.useCallback(
+    (groupId: string) => {
+      setSelectedGroupId(groupId);
+      setSelectedHQ(null);
+      const isGroup = groupId !== ALL_GROUP_ID;
+      const cached = isGroup ? groupGeojsonCache[groupId] : null;
+      fitOnLoadRef.current = Boolean(isGroup && !cached);
+      if (isGroup) setShowBoundary(true);
+      const bounds = cached ? getGeoJSONBounds(cached) : null;
+      if (bounds && mapRef.current) {
+        mapRef.current.fitBounds(bounds, { padding: 60, duration: 1000 });
+      }
+    },
+    [groupGeojsonCache]
+  );
 
   const handleCameraSelect = React.useCallback((camera: any) => {
     setSelectedCamera(camera);
@@ -294,17 +388,35 @@ export function CameraMapPage() {
       });
   }, []);
 
+  const groupPolygonIndex = React.useMemo(
+    () => (selectedGroup?.geometry === "area" && selectedGroupGeojson ? buildPolygonIndex(selectedGroupGeojson) : null),
+    [selectedGroup, selectedGroupGeojson]
+  );
+
+  const groupLabelPoints = React.useMemo(
+    () => (showBoundary && boundaryGroup?.geometry === "area" && boundaryGeojson ? buildLabelPoints(boundaryGeojson) : null),
+    [showBoundary, boundaryGroup, boundaryGeojson]
+  );
+
+  // Lớp đối tượng tải về sau camera sẽ nằm đè lên → luôn đưa lớp camera lên trên cùng.
+  React.useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const map = mapRef.current;
+      if (map?.getLayer("cameras-layer")) map.moveLayer("cameras-layer");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [data, boundaryGeojson, showBoundary, groupLabelPoints]);
+
+  // "Khảo sát đợt 2": mọi camera. Nhóm dạng vùng: chỉ camera nằm trong địa giới của nhóm.
   const areaFilteredFeatures = React.useMemo(() => {
-    if (!data) return [];
-    let features = data.features;
-    if (selectedDiaBan && diaBanBoundary) {
-      features = features.filter((f: any) => {
-        if (!f.geometry || !f.geometry.coordinates) return false;
-        return isPointInGeoJSON(f.geometry.coordinates as [number, number], diaBanBoundary);
-      });
-    }
-    return features;
-  }, [data, selectedDiaBan, diaBanBoundary]);
+    const features = data?.features ?? [];
+    if (!selectedGroup) return features;
+    if (!groupPolygonIndex) return [];
+    return features.filter((feature: any) => {
+      const coordinates = feature.geometry?.coordinates;
+      return Array.isArray(coordinates) && isPointInPolygonIndex(coordinates as [number, number], groupPolygonIndex);
+    });
+  }, [data, selectedGroup, groupPolygonIndex]);
 
   const filteredGeojson = React.useMemo(() => {
     if (!data) return null;
@@ -409,18 +521,77 @@ export function CameraMapPage() {
             />
           )}
 
-          {diaBanBoundary && (
+          {showBoundary && boundaryGroup && boundaryGeojson && (
             <MapGeoJSON
-              id="selected-diaban-boundary"
-              data={diaBanBoundary}
-              fillPaint={{
-                "fill-color": "#f59e0b",
-                "fill-opacity": 0.18,
+              key={boundaryGroup.id}
+              id={`object-group-${boundaryGroup.id}`}
+              data={boundaryGeojson}
+              promoteId={boundaryGroup.geometry === "area" ? "ma_xa" : undefined}
+              interactive={boundaryGroup.geometry === "area"}
+              fillPaint={
+                boundaryGroup.geometry === "area"
+                  ? { "fill-color": boundaryGroup.color, "fill-opacity": 0.28 }
+                  : false
+              }
+              fillHoverPaint={{ "fill-opacity": 0.45 }}
+              lineCasingPaint={
+                boundaryGroup.geometry === "area"
+                  ? {
+                      "line-color": "#ffffff",
+                      "line-width": ["interpolate", ["linear"], ["zoom"], 9, 3.5, 14, 6],
+                      "line-opacity": 0.85,
+                    }
+                  : undefined
+              }
+              linePaint={
+                boundaryGroup.geometry === "area"
+                  ? {
+                      "line-color": boundaryGroup.color,
+                      "line-width": [
+                        "interpolate", ["linear"], ["zoom"],
+                        9, ["case", ["boolean", ["feature-state", "hover"], false], 3.5, 2.25],
+                        14, ["case", ["boolean", ["feature-state", "hover"], false], 5, 3],
+                      ],
+                      "line-opacity": 1,
+                    }
+                  : {
+                      "line-color": boundaryGroup.color,
+                      "line-width": ["interpolate", ["linear"], ["zoom"], 9, 2, 14, 5],
+                      "line-opacity": 0.95,
+                    }
+              }
+              {...(boundaryGroup.geometry === "line"
+                ? {
+                    labelProperty: "label",
+                    symbolLayout: {
+                      "text-font": ["Open Sans Regular"],
+                      "text-size": ["interpolate", ["linear"], ["zoom"], 9, 10, 14, 14],
+                      "text-transform": "uppercase",
+                      "symbol-placement": "line",
+                    },
+                    symbolPaint: { "text-color": "#ffffff", "text-halo-color": "#0f172a", "text-halo-width": 1.5 },
+                  }
+                : {})}
+            />
+          )}
+
+          {boundaryGroup && groupLabelPoints && (
+            <MapGeoJSON
+              key={`${boundaryGroup.id}-labels`}
+              id={`object-group-${boundaryGroup.id}-labels`}
+              data={groupLabelPoints}
+              fillPaint={false}
+              linePaint={false}
+              labelProperty="label"
+              symbolLayout={{
+                "text-font": ["Open Sans Semibold"],
+                "text-size": ["interpolate", ["linear"], ["zoom"], 9, 11, 14, 15],
+                "text-transform": "uppercase",
               }}
-              linePaint={{
-                "line-color": "#f59e0b",
-                "line-width": 3,
-                "line-opacity": 0.95,
+              symbolPaint={{
+                "text-color": "#000000",
+                "text-halo-color": "#ffffff",
+                "text-halo-width": 2,
               }}
             />
           )}
@@ -430,7 +601,7 @@ export function CameraMapPage() {
             onCameraClick={handleCameraSelect}
           />
 
-          {showHeadquarters && headquarters.map((hq) => (
+          {showHeadquarters && visibleHeadquarters.map((hq) => (
             <MapMarker
               key={`hq-${hq.id}`}
               longitude={hq.lng}
@@ -442,22 +613,24 @@ export function CameraMapPage() {
               }}
             >
               <MarkerContent className="z-30 pointer-events-auto">
-                <div className="flex flex-col items-center justify-center cursor-pointer group">
+                <div className="flex flex-col items-center justify-center cursor-pointer group" title={hq.name}>
                   <svg viewBox="0 0 24 24" className="w-6 h-6 transition-transform group-hover:scale-125">
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#78350f" strokeWidth="1.2" strokeLinejoin="round" />
                   </svg>
-                  <span
-                    className="mt-0.5 text-[9px] font-bold text-white whitespace-nowrap max-w-20 truncate"
-                    style={{ textShadow: "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000" }}
-                  >
-                    {hq.name}
-                  </span>
+                  {!selectedGroup && (
+                    <span
+                      className="mt-0.5 text-[9px] font-bold text-white whitespace-nowrap max-w-20 truncate"
+                      style={{ textShadow: "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000" }}
+                    >
+                      {hq.name}
+                    </span>
+                  )}
                 </div>
               </MarkerContent>
             </MapMarker>
           ))}
 
-          {selectedHQ && (
+          {showHeadquarters && selectedHQ && (
             <MapPopup
               longitude={selectedHQ.lng}
               latitude={selectedHQ.lat}
@@ -643,7 +816,7 @@ export function CameraMapPage() {
             <div className="bg-black/50 backdrop-blur-md border border-white/15 shadow-2xl rounded-xl p-3 relative flex flex-col gap-2.5">
               <div className="flex flex-col gap-1">
                 <div className="text-[11px] font-semibold text-slate-300">
-                  ĐỊA BÀN QUẢN LÝ
+                  ĐỐI TƯỢNG HIỂN THỊ
                 </div>
                 <ConfigProvider
                   theme={{
@@ -658,20 +831,15 @@ export function CameraMapPage() {
                 >
                   <div className="w-full bg-black/40! border border-white/10! hover:border-white/20! rounded-lg overflow-hidden flex items-center transition-colors">
                     <Select
-                      allowClear
                       variant="borderless"
-                      placeholder="Tất cả địa bàn (Hải Phòng)"
-                      value={selectedDiaBan}
-                      onChange={(val) => setSelectedDiaBan(val || null)}
-                      loading={isLoadingDiaBan}
+                      value={selectedGroupId}
+                      onChange={(val) => handleGroupChange(val || ALL_GROUP_ID)}
+                      loading={isLoadingGroup}
                       className="w-full text-xs text-white! [&_.ant-select-selector]:rounded-lg! [&_.ant-select-selection-item]:text-white! [&_.ant-select-selection-placeholder]:text-slate-300! [&_.ant-select-arrow]:text-slate-300! [&_.ant-select-clear]:text-slate-300!"
                       popupClassName="[&_.ant-select-item]:text-slate-200! [&_.ant-select-item-option-selected]:bg-blue-600/40! [&_.ant-select-item-option-selected]:text-white! [&_.ant-select-item-option-active]:bg-white/10! [&_.ant-select-item-option-active]:text-white! bg-slate-900/95! backdrop-blur-md! border! border-white/15!"
                       options={[
-                        { value: "", label: "Tất cả địa bàn (Hải Phòng)" },
-                        ...AREA_FILES.map((id) => ({
-                          value: id,
-                          label: id,
-                        })),
+                        { value: ALL_GROUP_ID, label: "Khảo sát đợt 2" },
+                        ...MAP_OBJECT_GROUPS.map((group) => ({ value: group.id, label: group.label })),
                       ]}
                     />
                   </div>
@@ -798,36 +966,80 @@ export function CameraMapPage() {
                 );
               })}
 
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 truncate">
-                  <svg viewBox="0 0 24 24" className="w-3 h-3 shrink-0" style={{ opacity: showHeadquarters ? 1 : 0.3 }}>
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#f59e0b" strokeWidth="0.5" />
-                  </svg>
-                  <span className={`text-[11px] font-medium truncate transition-opacity ${showHeadquarters ? "text-slate-100" : "text-slate-400"}`}>Trụ sở</span>
+              {(!selectedGroup || selectedGroup.geometry === "area") && (
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 truncate">
+                    <svg viewBox="0 0 24 24" className="w-3 h-3 shrink-0" style={{ opacity: showHeadquarters ? 1 : 0.3 }}>
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#f59e0b" strokeWidth="0.5" />
+                    </svg>
+                    <span className={`text-[11px] font-medium truncate transition-opacity ${showHeadquarters ? "text-slate-100" : "text-slate-400"}`}>{selectedGroup ? "Trụ sở công an" : "Trụ sở"}</span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Badge
+                      count={visibleHeadquarters.length}
+                      showZero
+                      overflowCount={99999}
+                      style={{
+                        backgroundColor: showHeadquarters ? `${HQ_COLOR}33` : "rgba(255,255,255,0.05)",
+                        color: showHeadquarters ? "#d8b4fe" : "#64748b",
+                        boxShadow: "none",
+                        border: `1px solid ${showHeadquarters ? HQ_COLOR + "66" : "rgba(255,255,255,0.1)"}`,
+                        fontSize: "10px",
+                        height: "18px",
+                        lineHeight: "16px",
+                        minWidth: "24px",
+                      }}
+                    />
+                    <Switch
+                      size="small"
+                      checked={showHeadquarters}
+                      onChange={setShowHeadquarters}
+                      style={{ backgroundColor: showHeadquarters ? HQ_COLOR : undefined }}
+                    />
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <Badge
-                    count={headquarters.length}
-                    overflowCount={99999}
-                    style={{
-                      backgroundColor: showHeadquarters ? `${HQ_COLOR}33` : "rgba(255,255,255,0.05)",
-                      color: showHeadquarters ? "#d8b4fe" : "#64748b",
-                      boxShadow: "none",
-                      border: `1px solid ${showHeadquarters ? HQ_COLOR + "66" : "rgba(255,255,255,0.1)"}`,
-                      fontSize: "10px",
-                      height: "18px",
-                      lineHeight: "16px",
-                      minWidth: "24px",
-                    }}
-                  />
-                  <Switch
-                    size="small"
-                    checked={showHeadquarters}
-                    onChange={setShowHeadquarters}
-                    style={{ backgroundColor: showHeadquarters ? HQ_COLOR : undefined }}
-                  />
+              )}
+
+              {boundaryGroup && (
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 truncate">
+                    <div
+                      className={cn("w-3 h-3 shrink-0", boundaryGroup.geometry === "area" ? "rounded-sm border-2 border-dashed" : "rounded-full")}
+                      style={{
+                        ...(boundaryGroup.geometry === "area" ? { borderColor: boundaryGroup.color } : { backgroundColor: boundaryGroup.color }),
+                        opacity: showBoundary ? 1 : 0.3,
+                      }}
+                    />
+                    <span className={`text-[11px] font-medium truncate transition-opacity ${showBoundary ? "text-slate-100" : "text-slate-400"}`}>
+                      {boundaryGroup.label}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Badge
+                      count={boundaryGeojson?.features.length || 0}
+                      overflowCount={99999}
+                      showZero
+                      style={{
+                        backgroundColor: showBoundary ? `${boundaryGroup.color}33` : "rgba(255,255,255,0.05)",
+                        color: showBoundary ? "#f1f5f9" : "#64748b",
+                        boxShadow: "none",
+                        border: `1px solid ${showBoundary ? boundaryGroup.color + "66" : "rgba(255,255,255,0.1)"}`,
+                        fontSize: "10px",
+                        height: "18px",
+                        lineHeight: "16px",
+                        minWidth: "24px",
+                      }}
+                    />
+                    <Switch
+                      size="small"
+                      checked={showBoundary}
+                      onChange={setShowBoundary}
+                      loading={showBoundary && !boundaryGeojson}
+                      style={{ backgroundColor: showBoundary ? boundaryGroup.color : undefined }}
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="flex items-center justify-between border-t border-white/10 pt-2 mt-1">
                 <div className="flex items-center gap-2 truncate">

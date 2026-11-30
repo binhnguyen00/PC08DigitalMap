@@ -90,6 +90,62 @@ export function fetchHaiphongGeoJson(): Promise<any> {
   return fetchData("Common/haiphong.geojson", "GeoJSON Hải Phòng");
 }
 
+/**
+ * Nhóm đối tượng hiển thị trên bản đồ (ô "Đối tượng hiển thị").
+ * Thêm nhóm mới = thêm một phần tử, ví dụ:
+ *   { id: "duong-ql", label: "Đường QL", folder: "TuyenDuong", geometry: "line",
+ *     color: "#FC4C02", match: (name) => name.startsWith("QL") },
+ */
+export interface IMapObjectGroup {
+  id: string;
+  label: string;
+  /** Thư mục trong data/ (và trên R2). */
+  folder: string;
+  geometry: "area" | "line";
+  color: string;
+  /** Lọc file theo tên (không có .geojson). Bỏ trống = lấy cả thư mục. */
+  match?: (name: string) => boolean;
+}
+
+export const MAP_OBJECT_GROUPS: IMapObjectGroup[] = [
+  { id: "phuongxa-loai1", label: "Phường/xã loại 1", folder: "PhuongXa", geometry: "area", color: "#6d28d9" },
+  // Các mục để sẵn, chưa có dữ liệu: thêm file .geojson vào thư mục tương ứng trong data/.
+  { id: "duong-quoc-lo", label: "Đường quốc lộ", folder: "DuongQuocLo", geometry: "line", color: "#dc2626" },
+  { id: "duong-lien-tinh", label: "Đường liên tỉnh", folder: "DuongLienTinh", geometry: "line", color: "#0891b2" },
+  { id: "tat-ca", label: "Tất cả", folder: "TatCa", geometry: "line", color: "#64748b" },
+];
+
+/** Tải toàn bộ file của một nhóm đối tượng và gộp thành một FeatureCollection. */
+export async function fetchObjectGroupGeoJson(group: IMapObjectGroup): Promise<GeoJSON.FeatureCollection> {
+  const paths = filesIn(group.folder).filter((path) => !group.match || group.match(baseName(path)));
+  const results = await Promise.allSettled(
+    paths.map((path) => fetchData<GeoJSON.FeatureCollection>(path, `${group.label} ${path}`))
+  );
+  const features: GeoJSON.Feature[] = [];
+  results.forEach((result, index) => {
+    if (result.status === "rejected") {
+      console.error(`Failed to fetch ${group.label} GeoJSON for ${paths[index]}`, result.reason);
+      return;
+    }
+    const fileName = baseName(paths[index]);
+    const collection = result.value;
+    const items: GeoJSON.Feature[] =
+      collection.type === "FeatureCollection" ? collection.features || [] : [collection as unknown as GeoJSON.Feature];
+    for (const feature of items) {
+      if (!feature?.geometry) continue;
+      const props = feature.properties || {};
+      features.push({
+        ...feature,
+        properties: {
+          ...props,
+          label: props.ten_xa || props.ten_tuyen || props.name || fileName,
+        },
+      });
+    }
+  });
+  return { type: "FeatureCollection", features };
+}
+
 export interface IHeadquarter {
   id: number;
   name: string;

@@ -30,6 +30,19 @@ function dataPlugin(): Plugin {
       }
     },
     configureServer(server) {
+      // Thêm/xoá file trong data/ → làm mới danh sách và reload trang.
+      server.watcher.add(DATA_ROOT);
+      const refreshManifest = (file: string) => {
+        if (!file.startsWith(DATA_ROOT + path.sep)) return;
+        const mod = server.moduleGraph.getModuleById("\0" + MANIFEST_ID);
+        if (mod) server.moduleGraph.invalidateModule(mod);
+        server.ws.send({ type: "full-reload" });
+      };
+      server.watcher.on("add", refreshManifest);
+      server.watcher.on("unlink", refreshManifest);
+      server.watcher.on("addDir", refreshManifest);
+      server.watcher.on("unlinkDir", refreshManifest);
+
       server.middlewares.use("/data", (req, res, next) => {
         const rel = decodeURIComponent((req.url || "").split("?")[0]);
         const file = path.join(DATA_ROOT, rel);
