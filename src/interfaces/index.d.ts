@@ -2,7 +2,7 @@ export interface IAreaItem {
   id: string;
   name: string;
   filename: string;
-  cdnUrl: string;
+  url: string;
   type: "Area" | "DiaBan";
   featureCount?: number;
   geometryType?: string;
@@ -15,7 +15,7 @@ export interface IRouteItem {
   id: string;
   name: string;
   filename: string;
-  cdnUrl: string;
+  url: string;
   type: "Route" | "TuyenDuong";
   featureCount?: number;
   geometryType?: string;

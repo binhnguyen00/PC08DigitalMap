@@ -9,10 +9,10 @@ import {
   GetOneResponse,
 } from "@refinedev/core";
 
-import { CDN_BASE_URL, fetchGeoJson, getAreaList, getRouteList } from "@/libs/cdn";
+import { DATA_BASE_URL, fetchGeoJson, getAreaList, getRouteList } from "@/libs/data";
 
 export const dataProvider: DataProvider = {
-  getApiUrl: () => CDN_BASE_URL,
+  getApiUrl: () => DATA_BASE_URL,
 
   getList: async <TData extends BaseRecord = BaseRecord>(
     params: GetListParams
@@ -62,7 +62,7 @@ export const dataProvider: DataProvider = {
       id: itemName,
       name: itemName,
       filename: `${itemName}.geojson`,
-      cdnUrl: itemMeta?.cdnUrl || `${CDN_BASE_URL}/${folder}/${itemName}.geojson`,
+      url: itemMeta?.url || `${DATA_BASE_URL}/${folder}/${itemName}.geojson`,
       type: folder === "DiaBan" ? "Area" : "Route",
       featureCount,
       geometryType,

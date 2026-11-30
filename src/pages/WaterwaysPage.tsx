@@ -34,7 +34,7 @@ import {
   fetchHaiphongGeoJson,
   fetchTuyenSongGeoJson,
   SATELLITE_MAP_STYLE,
-} from "@/libs/cdn";
+} from "@/libs/data";
 import { cn } from "@/libs/tailwind";
 
 import {

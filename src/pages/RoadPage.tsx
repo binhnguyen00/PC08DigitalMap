@@ -5,7 +5,7 @@ import React from "react";
 
 import { Map, MapControls, MapFullscreenTitle, MapGeoJSON, MapMarker, MapPopup, MapRef, MarkerContent } from "@/components/map";
 import { IAreaItem, IRouteItem } from "@/interfaces";
-import { AREA_FILES, AREA_TEAM_MAP, ROUTE_FILES, SATELLITE_MAP_STYLE } from "@/libs/cdn";
+import { AREA_FILES, AREA_TEAM_MAP, ROUTE_FILES, SATELLITE_MAP_STYLE } from "@/libs/data";
 import {
   CompassOutlined,
   DownOutlined,

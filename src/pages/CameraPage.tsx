@@ -20,7 +20,7 @@ import {
   fetchHeadquarters,
   IHeadquarter,
   SATELLITE_MAP_STYLE,
-} from "@/libs/cdn";
+} from "@/libs/data";
 
 import {
   DownOutlined,
