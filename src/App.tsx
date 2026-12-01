@@ -7,7 +7,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router";
 import { ErrorComponent, RefineThemes } from "@refinedev/antd";
 
 import { AppLayout } from "./components/AppLayout";
-import { ManagementAreaPage, CameraMapPage } from "./pages";
+import { RoadPage, CameraMapPage, WaterwaysPage } from "./pages";
 import { dataProvider } from "./providers/dataProvider";
 import { i18nProvider } from "./providers/i18nProvider";
 
@@ -31,10 +31,17 @@ export default function App() {
     },
     resources: [
       {
-        name: "management-area",
-        list: "/management-area",
+        name: "road",
+        list: "/road",
         meta: {
-          label: "Địa bàn quản lý",
+          label: "Đường Bộ",
+        },
+      },
+      {
+        name: "waterways",
+        list: "/waterways",
+        meta: {
+          label: "Đường Thuỷ",
         },
       },
       {
@@ -61,8 +68,9 @@ export default function App() {
                     </AppLayout>
                   }
                 >
-                  <Route index element={<Navigate to="/management-area" replace />} />
-                  <Route path="/management-area" element={<ManagementAreaPage />} />
+                  <Route index element={<Navigate to="/road" replace />} />
+                  <Route path="/road" element={<RoadPage />} />
+                  <Route path="/waterways" element={<WaterwaysPage />} />
                   <Route path="/cameras" element={<CameraMapPage />} />
                   <Route path="*" element={<ErrorComponent />} />
                 </Route>

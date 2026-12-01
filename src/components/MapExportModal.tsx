@@ -1,4 +1,11 @@
-import { DownloadOutlined, FileImageOutlined, FilePdfOutlined } from "@ant-design/icons";
+import {
+  CompressOutlined,
+  DownloadOutlined,
+  EyeOutlined,
+  FileImageOutlined,
+  FilePdfOutlined,
+  SettingOutlined,
+} from "@ant-design/icons";
 import {
   DPI,
   type DPIType,
@@ -30,166 +37,124 @@ interface IAspectRatioOption {
   heightMm?: number;
 }
 
+type LabelScaleType = "auto" | "small" | "medium" | "large";
+
 const RATIO_OPTIONS: IAspectRatioOption[] = [
   {
-    key: "8k_16_9",
-    label: "8K Ultra HD (7680 × 4320 px — 16:9)",
-    ratioText: "16:9 8K",
-    widthPx: 7680,
-    heightPx: 4320,
-  },
-  {
-    key: "8k_4_3",
-    label: "8K Tiêu chuẩn (5760 × 4320 px — 4:3)",
-    ratioText: "4:3 8K",
-    widthPx: 5760,
-    heightPx: 4320,
-  },
-  {
-    key: "8k_1_1",
-    label: "8K Vuông (7680 × 7680 px — 1:1)",
-    ratioText: "1:1 8K",
-    widthPx: 7680,
-    heightPx: 7680,
-  },
-  {
-    key: "8k_21_9",
-    label: "8K Ultrawide (7680 × 3290 px — 21:9)",
-    ratioText: "21:9 8K",
-    widthPx: 7680,
-    heightPx: 3290,
-  },
-  {
-    key: "8k_9_16",
-    label: "8K Dọc Story (4320 × 7680 px — 9:16)",
-    ratioText: "9:16 8K",
-    widthPx: 4320,
-    heightPx: 7680,
+    key: "current_screen",
+    label: "Khung nhìn hiện tại (Toàn màn hình — 4K Sắc nét)",
+    ratioText: "Khung nhìn",
+    widthPx: 3840,
+    heightPx: 2160,
   },
   {
     key: "16_9",
-    label: "4K Ultra HD (3840 × 2160 px — 16:9)",
+    label: "4K Ultra HD (3840 x 2160 px — 16:9)",
     ratioText: "16:9 4K",
     widthPx: 3840,
     heightPx: 2160,
   },
   {
     key: "4_3",
-    label: "4K Tiêu chuẩn (2880 × 2160 px — 4:3)",
+    label: "4K Tiêu chuẩn (2880 x 2160 px — 4:3)",
     ratioText: "4:3 4K",
     widthPx: 2880,
     heightPx: 2160,
   },
   {
     key: "1_1",
-    label: "4K Vuông (3840 × 3840 px — 1:1)",
+    label: "4K Vuông (3840 x 3840 px — 1:1)",
     ratioText: "1:1 4K",
     widthPx: 3840,
     heightPx: 3840,
   },
   {
     key: "21_9",
-    label: "4K Ultrawide (3840 × 1645 px — 21:9)",
+    label: "4K Ultrawide (3840 x 1645 px — 21:9)",
     ratioText: "21:9 4K",
     widthPx: 3840,
     heightPx: 1645,
   },
   {
     key: "9_16",
-    label: "4K Dọc Story (2160 × 3840 px — 9:16)",
+    label: "4K Dọc Story (2160 x 3840 px — 9:16)",
     ratioText: "9:16 4K",
     widthPx: 2160,
     heightPx: 3840,
   },
   {
-    key: "a0_landscape",
-    label: "A0 Ngang (1189 × 841 mm — Khổ cực đại)",
-    ratioText: "A0 Ngang",
-    widthMm: 1189,
-    heightMm: 841,
+    key: "8k_16_9",
+    label: "8K Ultra HD (7680 x 4320 px — 16:9)",
+    ratioText: "16:9 8K",
+    widthPx: 7680,
+    heightPx: 4320,
   },
   {
-    key: "a1_landscape",
-    label: "A1 Ngang (841 × 594 mm — Khổ bản đồ lớn)",
-    ratioText: "A1 Ngang",
-    widthMm: 841,
-    heightMm: 594,
+    key: "8k_4_3",
+    label: "8K Tiêu chuẩn (5760 x 4320 px — 4:3)",
+    ratioText: "4:3 8K",
+    widthPx: 5760,
+    heightPx: 4320,
   },
   {
-    key: "a2_landscape",
-    label: "A2 Ngang (594 × 420 mm — Khổ trung)",
-    ratioText: "A2 Ngang",
-    widthMm: 594,
-    heightMm: 420,
-  },
-  {
-    key: "a3_landscape",
-    label: "A3 Ngang (420 × 297 mm)",
-    ratioText: "A3 Ngang",
-    widthMm: 420,
-    heightMm: 297,
-  },
-  {
-    key: "a3_portrait",
-    label: "A3 Dọc (297 × 420 mm)",
-    ratioText: "A3 Dọc",
-    widthMm: 297,
-    heightMm: 420,
+    key: "8k_1_1",
+    label: "8K Vuông (7680 x 7680 px — 1:1)",
+    ratioText: "1:1 8K",
+    widthPx: 7680,
+    heightPx: 7680,
   },
   {
     key: "a4_landscape",
-    label: "A4 Ngang (297 × 210 mm)",
+    label: "A4 Ngang (297 x 210 mm)",
     ratioText: "A4 Ngang",
     widthMm: 297,
     heightMm: 210,
   },
   {
     key: "a4_portrait",
-    label: "A4 Dọc (210 × 297 mm)",
+    label: "A4 Dọc (210 x 297 mm)",
     ratioText: "A4 Dọc",
     widthMm: 210,
     heightMm: 297,
   },
+  {
+    key: "a3_landscape",
+    label: "A3 Ngang (420 x 297 mm)",
+    ratioText: "A3 Ngang",
+    widthMm: 420,
+    heightMm: 297,
+  },
+  {
+    key: "a3_portrait",
+    label: "A3 Dọc (297 x 420 mm)",
+    ratioText: "A3 Dọc",
+    widthMm: 297,
+    heightMm: 420,
+  },
+  {
+    key: "a2_landscape",
+    label: "A2 Ngang (594 x 420 mm)",
+    ratioText: "A2 Ngang",
+    widthMm: 594,
+    heightMm: 420,
+  },
+  {
+    key: "a1_landscape",
+    label: "A1 Ngang (841 x 594 mm)",
+    ratioText: "A1 Ngang",
+    widthMm: 841,
+    heightMm: 594,
+  },
+  {
+    key: "a0_landscape",
+    label: "A0 Ngang (1189 x 841 mm — Khổ cực đại)",
+    ratioText: "A0 Ngang",
+    widthMm: 1189,
+    heightMm: 841,
+  },
 ];
 
-const DEFAULT_DISTRICT_COLORS: Record<string, string> = {
-  AnBien: "#3b82f6",
-  AnDuong: "#ef4444",
-  AnHai: "#10b981",
-  AnPhong: "#f59e0b",
-  AnThanh: "#8b5cf6",
-  GiaVien: "#ec4899",
-  HongAn: "#06b6d4",
-  HongBang: "#84cc16",
-  HungDao: "#14b8a6",
-  KienAn: "#f97316",
-  KimThanh: "#6366f1",
-  LeChan: "#d97706",
-  NgoQuyen: "#0284c7",
-  PhuLien: "#65a30d",
-  PhuThai: "#7c3aed",
-};
-
-const DEFAULT_DISTRICT_NAMES: Record<string, string> = {
-  AnBien: "An Biên",
-  AnDuong: "An Dương",
-  AnHai: "An Hải",
-  AnPhong: "An Phong",
-  AnThanh: "An Thạnh",
-  GiaVien: "Gia Viên",
-  HongAn: "Hồng An",
-  HongBang: "Hồng Bàng",
-  HungDao: "Hưng Đạo",
-  KienAn: "Kiến An",
-  KimThanh: "Kim Thành",
-  LeChan: "Lê Chân",
-  NgoQuyen: "Ngô Quyền",
-  PhuLien: "Phù Liễn",
-  PhuThai: "Phú Thái",
-};
-
-const EXPORT_FONT_FAMILY =
-  'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+const EXPORT_FONT_FAMILY = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
 function drawCanvasTitleOverlay(
   ctx: CanvasRenderingContext2D,
@@ -255,95 +220,221 @@ function drawCanvasTitleOverlay(
   ctx.restore();
 }
 
+interface ILegendItem {
+  name: string;
+  color: string;
+  isLine?: boolean;
+}
+
+const DEFAULT_TEAMS_LEGEND: ILegendItem[] = [
+  { name: "Đội CSGT số 1", color: "#38bdf8" },
+  { name: "Đội CSGT số 2", color: "#facc15" },
+  { name: "Đội CSGT số 3", color: "#4ade80" },
+  { name: "Đội CSGT số 4", color: "#a78bfa" },
+  { name: "Đội CSGT số 5", color: "#f472b6" },
+];
+
+function getLegendItems(renderMap: MaplibreMap | null, showRoutes: boolean): ILegendItem[] {
+  const legendElement = document.querySelector('[data-export-overlay="legend"]') as HTMLElement | null;
+  if (legendElement && legendElement.offsetHeight > 0) {
+    const rowElements = legendElement.querySelectorAll<HTMLElement>("div.flex.items-center");
+    const extractedItems: ILegendItem[] = [];
+
+    rowElements.forEach((row) => {
+      const swatchElement = row.querySelector<HTMLElement>("span[style*='background'], div[style*='background']");
+      const textElement =
+        row.querySelector<HTMLElement>("span.capitalize, span.leading-none, span.text-slate-200") ||
+        row.lastElementChild;
+      const text = textElement?.textContent?.trim();
+      const color = swatchElement?.style?.backgroundColor;
+      if (text && color && !text.toUpperCase().includes("CHÚ GIẢI")) {
+        extractedItems.push({
+          name: text.charAt(0).toUpperCase() + text.slice(1),
+          color,
+        });
+      }
+    });
+
+    if (extractedItems.length > 0) {
+      if (showRoutes) {
+        const hasRoute = extractedItems.some((item) => item.name.toLowerCase().includes("tuyến"));
+        if (!hasRoute) {
+          extractedItems.push({ name: "Tuyến đường", color: "#FC4C02", isLine: true });
+        }
+      } else {
+        return extractedItems.filter((item) => !item.name.toLowerCase().includes("tuyến"));
+      }
+      return extractedItems;
+    }
+  }
+
+  const layers = renderMap?.getStyle()?.layers || [];
+  const hasCameraLayer = layers.some((layer) => layer.id.includes("camera"));
+  const hasBenBaiLayer = layers.some((layer) => layer.id.includes("benbai"));
+
+  if (hasCameraLayer) {
+    return [
+      { name: "Vi phạm tốc độ", color: "#ef4444" },
+      { name: "AI giám sát", color: "#3b82f6" },
+      { name: "Giám sát giao thông", color: "#10b981" },
+    ];
+  }
+
+  if (hasBenBaiLayer) {
+    return [
+      { name: "Có phép", color: "#10b981" },
+      { name: "Không phép", color: "#ef4444" },
+      { name: "Hết phép", color: "#f59e0b" },
+      { name: "Không xác định", color: "#94a3b8" },
+    ];
+  }
+
+  const items: ILegendItem[] = [...DEFAULT_TEAMS_LEGEND];
+  if (showRoutes) {
+    items.push({ name: "Tuyến đường", color: "#FC4C02", isLine: true });
+  }
+  return items;
+}
+
 function drawCanvasLegendOverlay(
   ctx: CanvasRenderingContext2D,
   canvasWidth: number,
   canvasHeight: number,
   scaleFactor: number,
-  districtColors: Record<string, string> = DEFAULT_DISTRICT_COLORS,
+  items: ILegendItem[],
 ) {
-  const districts = Object.entries(districtColors);
-  if (districts.length === 0) return;
+  if (items.length === 0) return;
 
-  const fontSize = Math.round(12 * scaleFactor);
-  const headerFontSize = Math.round(14 * scaleFactor);
-  const padding = 16 * scaleFactor;
-  const itemHeight = Math.round(12 * 1.5 * scaleFactor);
-  const lineSpacing = Math.round(12 * 0.5 * scaleFactor);
-  const boxWidth = 250 * scaleFactor;
+  const fontSize = Math.round(8.5 * scaleFactor);
+  const headerFontSize = Math.round(9.5 * scaleFactor);
+  const paddingX = Math.round(10 * scaleFactor);
+  const paddingY = Math.round(8 * scaleFactor);
+  const itemHeight = Math.round(15 * scaleFactor);
+  const swatchSize = Math.round(9 * scaleFactor);
 
   ctx.save();
 
-  const rows = Math.ceil(districts.length / 2);
+  ctx.font = `bold ${headerFontSize}px ${EXPORT_FONT_FAMILY}`;
+  let maxTextWidth = ctx.measureText("CHÚ GIẢI").width;
+  ctx.font = `500 ${fontSize}px ${EXPORT_FONT_FAMILY}`;
+  for (const item of items) {
+    const textMetrics = ctx.measureText(item.name);
+    if (textMetrics.width > maxTextWidth) {
+      maxTextWidth = textMetrics.width;
+    }
+  }
+
+  const boxWidth = Math.max(
+    Math.round(120 * scaleFactor),
+    Math.round(maxTextWidth + swatchSize + paddingX * 2 + 8 * scaleFactor)
+  );
+  const headerSpacing = Math.round(5 * scaleFactor);
+  const dividerSpacing = Math.round(5 * scaleFactor);
   const contentHeight =
-    headerFontSize +
-    lineSpacing +
-    fontSize +
-    lineSpacing +
-    rows * itemHeight +
-    itemHeight + 8 * scaleFactor;
+    headerFontSize + headerSpacing + dividerSpacing + items.length * itemHeight;
+  const boxHeight = contentHeight + paddingY * 2;
 
-  const boxHeight = contentHeight + padding;
-  const boxX = canvasWidth - boxWidth - 24 * scaleFactor;
-  const boxY = canvasHeight - boxHeight - 24 * scaleFactor;
-  const radius = 12 * scaleFactor;
+  const margin = Math.round(16 * scaleFactor);
+  const boxX = canvasWidth - boxWidth - margin;
+  const boxY = canvasHeight - boxHeight - margin;
+  const radius = Math.round(6 * scaleFactor);
 
+  // Background panel with soft shadow
   ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.15)";
+  ctx.shadowBlur = Math.round(8 * scaleFactor);
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = Math.round(2 * scaleFactor);
+
   ctx.beginPath();
   if (ctx.roundRect) {
     ctx.roundRect(boxX, boxY, boxWidth, boxHeight, radius);
   } else {
     ctx.rect(boxX, boxY, boxWidth, boxHeight);
   }
-  ctx.clip();
-  if ("filter" in ctx) {
-    ctx.filter = `blur(${Math.round(10 * scaleFactor)}px)`;
-    ctx.drawImage(ctx.canvas, boxX, boxY, boxWidth, boxHeight, boxX, boxY, boxWidth, boxHeight);
-    ctx.filter = "none";
-  }
-  ctx.fillStyle = "rgba(0, 0, 0, 0.40)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
   ctx.fill();
-  ctx.lineWidth = Math.max(1, 1.5 * scaleFactor);
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+
+  ctx.restore(); // Remove shadow
+
+  // Crisp border
+  ctx.lineWidth = Math.max(1, 0.8 * scaleFactor);
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(boxX, boxY, boxWidth, boxHeight, radius);
+  } else {
+    ctx.rect(boxX, boxY, boxWidth, boxHeight);
+  }
   ctx.stroke();
-  ctx.restore();
 
-  let drawY = boxY + padding;
+  let drawY = boxY + paddingY;
 
-  ctx.font = `${headerFontSize}px ${EXPORT_FONT_FAMILY}`;
-  ctx.fillStyle = "#ffffff";
+  // Header "CHÚ GIẢI"
+  ctx.font = `bold ${headerFontSize}px ${EXPORT_FONT_FAMILY}`;
+  ctx.fillStyle = "#0f172a";
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillText("Ký Hiệu", boxX + padding, drawY);
+  ctx.fillText("CHÚ GIẢI", boxX + paddingX, drawY);
 
-  drawY += headerFontSize + lineSpacing;
+  drawY += headerFontSize + headerSpacing;
 
-  ctx.font = `${fontSize}px ${EXPORT_FONT_FAMILY}`;
-  ctx.fillStyle = "#cbd5e1";
-  drawY += fontSize + lineSpacing;
+  // Divider line
+  ctx.beginPath();
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = Math.max(1, 0.8 * scaleFactor);
+  ctx.moveTo(boxX + paddingX, drawY);
+  ctx.lineTo(boxX + boxWidth - paddingX, drawY);
+  ctx.stroke();
 
-  const colWidth = (boxWidth - padding * 2) / 2;
-  districts.forEach(([id, color], idx) => {
-    const col = idx % 2;
-    const row = Math.floor(idx / 2);
-    const itemX = boxX + padding + col * colWidth;
-    const itemY = drawY + row * itemHeight;
+  drawY += dividerSpacing;
 
-    ctx.fillStyle = color;
-    const swatchSize = 14 * scaleFactor;
-    ctx.fillRect(itemX, itemY + 1 * scaleFactor, swatchSize, swatchSize);
-    ctx.lineWidth = Math.max(1, scaleFactor);
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
-    ctx.strokeRect(itemX, itemY + 1 * scaleFactor, swatchSize, swatchSize);
+  // Items
+  for (const item of items) {
+    const itemCenterY = drawY + itemHeight / 2;
+    const swatchX = boxX + paddingX;
+    const swatchY = itemCenterY - swatchSize / 2;
 
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = `normal ${fontSize}px ${EXPORT_FONT_FAMILY}`;
-    const name = DEFAULT_DISTRICT_NAMES[id] || id;
-    ctx.fillText(name, itemX + swatchSize + 20 * scaleFactor, itemY);
-  });
+    if (item.isLine) {
+      ctx.lineWidth = Math.max(2, 3 * scaleFactor);
+      ctx.strokeStyle = "#334155";
+      ctx.beginPath();
+      ctx.moveTo(swatchX, itemCenterY);
+      ctx.lineTo(swatchX + swatchSize, itemCenterY);
+      ctx.stroke();
 
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = `normal ${fontSize}px ${EXPORT_FONT_FAMILY}`;
+      ctx.lineWidth = Math.max(1, 1.8 * scaleFactor);
+      ctx.strokeStyle = item.color;
+      ctx.beginPath();
+      ctx.moveTo(swatchX, itemCenterY);
+      ctx.lineTo(swatchX + swatchSize, itemCenterY);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = item.color;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(swatchX, swatchY, swatchSize, swatchSize, Math.round(1.5 * scaleFactor));
+      } else {
+        ctx.rect(swatchX, swatchY, swatchSize, swatchSize);
+      }
+      ctx.fill();
+      ctx.lineWidth = Math.max(0.5, 0.8 * scaleFactor);
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.15)";
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "#334155";
+    ctx.font = `500 ${fontSize}px ${EXPORT_FONT_FAMILY}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      item.name,
+      swatchX + swatchSize + Math.round(6 * scaleFactor),
+      itemCenterY
+    );
+
+    drawY += itemHeight;
+  }
 
   ctx.restore();
 }
@@ -360,6 +451,13 @@ export function MapExportModal({
   const [exporting, setExporting] = React.useState<boolean>(false);
   const [showPrintableArea, setShowPrintableArea] = React.useState<boolean>(true);
 
+  const [labelScale, setLabelScale] = React.useState<LabelScaleType>("auto");
+  const [avoidOverlap, setAvoidOverlap] = React.useState<boolean>(true);
+  const [showCommuneLabels, setShowCommuneLabels] = React.useState<boolean>(true);
+  const [showTeamLabels, setShowTeamLabels] = React.useState<boolean>(true);
+  const [showRoutes, setShowRoutes] = React.useState<boolean>(true);
+  const [showLegend, setShowLegend] = React.useState<boolean>(true);
+
   const selectedOption = React.useMemo(
     () => RATIO_OPTIONS.find((item) => item.key === selectedRatioKey) || RATIO_OPTIONS[0],
     [selectedRatioKey],
@@ -375,21 +473,27 @@ export function MapExportModal({
       const canvasW = canvas?.clientWidth || 1000;
       const canvasH = canvas?.clientHeight || 800;
 
-      let ratio = 16 / 9;
-      if (selectedOption.widthMm && selectedOption.heightMm) {
-        ratio = selectedOption.widthMm / selectedOption.heightMm;
-      } else if (selectedOption.widthPx && selectedOption.heightPx) {
-        ratio = selectedOption.widthPx / selectedOption.heightPx;
-      }
-
       let boxW = 0;
       let boxH = 0;
-      if (canvasW / canvasH > ratio) {
-        boxH = canvasH * 0.75;
-        boxW = boxH * ratio;
+
+      if (selectedOption.key === "current_screen") {
+        boxW = canvasW;
+        boxH = canvasH;
       } else {
-        boxW = canvasW * 0.75;
-        boxH = boxW / ratio;
+        let ratio = 16 / 9;
+        if (selectedOption.widthMm && selectedOption.heightMm) {
+          ratio = selectedOption.widthMm / selectedOption.heightMm;
+        } else if (selectedOption.widthPx && selectedOption.heightPx) {
+          ratio = selectedOption.widthPx / selectedOption.heightPx;
+        }
+
+        if (canvasW / canvasH > ratio) {
+          boxH = canvasH * 0.82;
+          boxW = boxH * ratio;
+        } else {
+          boxW = canvasW * 0.82;
+          boxH = boxW / ratio;
+        }
       }
 
       const widthMm = boxW * (25.4 / 96);
@@ -418,19 +522,45 @@ export function MapExportModal({
     const hideLoading = message.loading("Đang kết xuất bản đồ...", 0);
 
     try {
-      let finalSize: SizeType;
-      let finalUnit: "in" | "mm" = "mm";
+      const canvas = mapInstance.getCanvas();
+      const canvasW = canvas?.clientWidth || 1000;
+      const canvasH = canvas?.clientHeight || 800;
 
-      if (selectedOption.widthMm && selectedOption.heightMm) {
-        finalSize = [selectedOption.widthMm, selectedOption.heightMm];
-        finalUnit = "mm";
-      } else if (selectedOption.widthPx && selectedOption.heightPx) {
-        finalSize = [selectedOption.widthPx / dpi, selectedOption.heightPx / dpi];
-        finalUnit = "in";
+      let boxW = 0;
+      let boxH = 0;
+      let targetWidthPx = 3840;
+      let targetHeightPx = 2160;
+
+      if (selectedOption.key === "current_screen") {
+        boxW = canvasW;
+        boxH = canvasH;
+        targetWidthPx = 3840;
+        targetHeightPx = Math.round(3840 / (canvasW / canvasH));
       } else {
-        finalSize = [3840 / dpi, 2160 / dpi];
-        finalUnit = "in";
+        let ratio = 16 / 9;
+        if (selectedOption.widthMm && selectedOption.heightMm) {
+          ratio = selectedOption.widthMm / selectedOption.heightMm;
+          targetWidthPx = Math.round((selectedOption.widthMm / 25.4) * dpi);
+          targetHeightPx = Math.round((selectedOption.heightMm / 25.4) * dpi);
+        } else if (selectedOption.widthPx && selectedOption.heightPx) {
+          ratio = selectedOption.widthPx / selectedOption.heightPx;
+          targetWidthPx = selectedOption.widthPx;
+          targetHeightPx = selectedOption.heightPx;
+        }
+
+        if (canvasW / canvasH > ratio) {
+          boxH = canvasH * 0.82;
+          boxW = boxH * ratio;
+        } else {
+          boxW = canvasW * 0.82;
+          boxH = boxW / ratio;
+        }
       }
+
+      const widthMm = boxW * (25.4 / 96);
+      const heightMm = boxH * (25.4 / 96);
+      const scaleFactor = targetWidthPx / boxW;
+      const generatorDpi = Math.max(72, Math.round(scaleFactor * 96));
 
       const now = new Date();
       const year = now.getFullYear();
@@ -439,53 +569,115 @@ export function MapExportModal({
       const hours = String(now.getHours()).padStart(2, "0");
       const minutes = String(now.getMinutes()).padStart(2, "0");
       const seconds = String(now.getSeconds()).padStart(2, "0");
-      const autoFileName = `${year}${month}${day}${hours}${minutes}${seconds}`;
+      const autoFileName = defaultFileName || `${year}${month}${day}${hours}${minutes}${seconds}`;
+
+      let communeTextSize = 7.0;
+      let communeIconSize = 0.38;
+      if (labelScale === "small") {
+        communeTextSize = 5.5;
+        communeIconSize = 0.3;
+      } else if (labelScale === "medium") {
+        communeTextSize = 7.5;
+        communeIconSize = 0.42;
+      } else if (labelScale === "large") {
+        communeTextSize = 9.5;
+        communeIconSize = 0.5;
+      }
 
       const generator = new MapGenerator(mapInstance, {
         format: format,
-        size: finalSize,
-        unit: finalUnit,
-        dpi: dpi as DPIType,
+        size: [widthMm, heightMm] as SizeType,
+        unit: "mm",
+        dpi: generatorDpi as DPIType,
         fileName: autoFileName,
         download: true,
       });
 
-      const generatorAny = generator as unknown as {
-        composeCanvas: (renderMap: MaplibreMap) => Promise<HTMLCanvasElement>;
-      };
-      const originalComposeCanvas = generatorAny.composeCanvas.bind(generator);
-
-      generatorAny.composeCanvas = async (renderMap: MaplibreMap) => {
-        if (renderMap) {
-          try {
-            const layers = renderMap.getStyle()?.layers;
-            if (layers) {
-              for (const layer of layers) {
-                if (layer.type === "symbol") {
-                  if (layer.id.includes("route")) {
-                    renderMap.setLayoutProperty(layer.id, "text-size", 5);
-                    renderMap.setLayoutProperty(layer.id, "icon-text-fit-padding", [0.5, 2, 0.5, 2]);
-                    renderMap.setLayoutProperty(layer.id, "text-allow-overlap", true);
-                    renderMap.setLayoutProperty(layer.id, "text-ignore-placement", true);
-                    renderMap.setLayoutProperty(layer.id, "icon-allow-overlap", true);
-                    renderMap.setLayoutProperty(layer.id, "icon-ignore-placement", true);
-                    renderMap.setLayoutProperty(layer.id, "symbol-spacing", 120);
-                    renderMap.setLayoutProperty(layer.id, "text-max-angle", 90);
-                  } else if (layer.id.includes("area-label") || layer.id.includes("area")) {
-                    renderMap.setLayoutProperty(layer.id, "text-size", 7.5);
-                    renderMap.setLayoutProperty(layer.id, "icon-size", 0.45);
-                    renderMap.setLayoutProperty(layer.id, "text-allow-overlap", true);
-                    renderMap.setLayoutProperty(layer.id, "text-ignore-placement", true);
-                    renderMap.setLayoutProperty(layer.id, "icon-allow-overlap", true);
-                    renderMap.setLayoutProperty(layer.id, "icon-ignore-placement", true);
-                    renderMap.setLayoutProperty(layer.id, "text-variable-anchor", ["left", "right", "top", "bottom"]);
-                    renderMap.setLayoutProperty(layer.id, "text-radial-offset", 0.4);
+      const applyLayerCustomizations = (renderMap: MaplibreMap) => {
+        try {
+          const layers = renderMap.getStyle()?.layers;
+          if (layers) {
+            for (const layer of layers) {
+              if (layer.id.includes("area-label-centers")) {
+                if (!showCommuneLabels) {
+                  renderMap.setLayoutProperty(layer.id, "visibility", "none");
+                } else {
+                  renderMap.setLayoutProperty(layer.id, "visibility", "visible");
+                  renderMap.setLayoutProperty(layer.id, "text-size", communeTextSize);
+                  renderMap.setLayoutProperty(layer.id, "icon-size", communeIconSize);
+                  renderMap.setLayoutProperty(layer.id, "text-allow-overlap", !avoidOverlap);
+                  renderMap.setLayoutProperty(layer.id, "text-ignore-placement", !avoidOverlap);
+                  renderMap.setLayoutProperty(layer.id, "icon-allow-overlap", !avoidOverlap);
+                  renderMap.setLayoutProperty(layer.id, "icon-ignore-placement", !avoidOverlap);
+                  renderMap.setLayoutProperty(layer.id, "text-optional", avoidOverlap);
+                  renderMap.setLayoutProperty(layer.id, "text-padding", avoidOverlap ? 3 : 1);
+                  renderMap.setLayoutProperty(layer.id, "text-variable-anchor", ["left", "right", "top", "bottom"]);
+                  renderMap.setLayoutProperty(layer.id, "text-radial-offset", 0.45);
+                }
+              } else if (layer.id.includes("team-label-centers")) {
+                if (!showTeamLabels) {
+                  renderMap.setLayoutProperty(layer.id, "visibility", "none");
+                } else {
+                  renderMap.setLayoutProperty(layer.id, "visibility", "visible");
+                  renderMap.setLayoutProperty(layer.id, "text-size", 20);
+                  renderMap.setLayoutProperty(layer.id, "text-allow-overlap", true);
+                  renderMap.setLayoutProperty(layer.id, "text-ignore-placement", true);
+                }
+              } else if (layer.id.toLowerCase().includes("route") || layer.id.toLowerCase().includes("tuyen")) {
+                if (!showRoutes) {
+                  renderMap.setLayoutProperty(layer.id, "visibility", "none");
+                } else {
+                  renderMap.setLayoutProperty(layer.id, "visibility", "visible");
+                  if (layer.type === "symbol") {
+                    renderMap.setLayoutProperty(layer.id, "text-size", 5.5);
+                    renderMap.setLayoutProperty(layer.id, "text-allow-overlap", !avoidOverlap);
+                    renderMap.setLayoutProperty(layer.id, "text-ignore-placement", !avoidOverlap);
+                    renderMap.setLayoutProperty(layer.id, "icon-allow-overlap", !avoidOverlap);
+                    renderMap.setLayoutProperty(layer.id, "icon-ignore-placement", !avoidOverlap);
+                    renderMap.setLayoutProperty(layer.id, "symbol-spacing", 220);
                   }
                 }
               }
             }
+          }
+        } catch (e) {
+          console.warn("Could not adjust renderMap symbol properties:", e);
+        }
+      };
+
+      const generatorAny = generator as unknown as {
+        renderMapPost: (renderMap: MaplibreMap) => MaplibreMap;
+        composeCanvas: (renderMap: MaplibreMap) => Promise<HTMLCanvasElement>;
+        getMarkers: () => HTMLCollectionOf<Element>;
+        renderMarkers: (renderMap: MaplibreMap) => MaplibreMap;
+      };
+
+      generatorAny.getMarkers = () => [] as unknown as HTMLCollectionOf<Element>;
+      generatorAny.renderMarkers = (renderMap: MaplibreMap) => renderMap;
+
+      generatorAny.renderMapPost = (renderMap: MaplibreMap) => {
+        applyLayerCustomizations(renderMap);
+        return renderMap;
+      };
+
+      const originalComposeCanvas = generatorAny.composeCanvas.bind(generator);
+
+      generatorAny.composeCanvas = async (renderMap: MaplibreMap) => {
+        if (renderMap) {
+          applyLayerCustomizations(renderMap);
+
+          try {
+            const style = renderMap.getStyle();
+            if (style?.layers) {
+              for (const layer of style.layers) {
+                if (/^point\d+$/.test(layer.id)) {
+                  if (renderMap.getLayer(layer.id)) renderMap.removeLayer(layer.id);
+                  if (renderMap.getSource(layer.id)) renderMap.removeSource(layer.id);
+                }
+              }
+            }
           } catch (e) {
-            console.warn("Could not adjust renderMap symbol properties:", e);
+            console.warn("Could not remove marker layers from export:", e);
           }
 
           if (!renderMap.areTilesLoaded()) {
@@ -501,14 +693,15 @@ export function MapExportModal({
             });
           }
         }
-        const canvas = await originalComposeCanvas(renderMap);
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return canvas;
+
+        const exportCanvas = await originalComposeCanvas(renderMap);
+        const ctx = exportCanvas.getContext("2d");
+        if (!ctx) return exportCanvas;
 
         const sourceMapContainer = mapInstance.getContainer();
         const mapRect = sourceMapContainer.getBoundingClientRect();
-        const scaleX = canvas.width / mapRect.width;
-        const scaleY = canvas.height / mapRect.height;
+        const scaleX = exportCanvas.width / mapRect.width;
+        const scaleY = exportCanvas.height / mapRect.height;
 
         let titleDrawn = false;
         let legendDrawn = false;
@@ -538,38 +731,21 @@ export function MapExportModal({
         }
 
         if (!titleDrawn) {
-          drawCanvasTitleOverlay(ctx, canvas.width, scaleX);
+          // drawCanvasTitleOverlay(ctx, exportCanvas.width, scaleX);
         }
 
-        const legendEl = document.querySelector('[data-export-overlay="legend"]') as HTMLElement | null;
-        if (legendEl && legendEl.offsetHeight > 0) {
-          try {
-            const legendDataUrl = await toPng(legendEl, {
-              pixelRatio: Math.max(scaleX, 2),
-              cacheBust: true,
-            });
-            const legendImg = new Image();
-            legendImg.src = legendDataUrl;
-            await legendImg.decode();
-
-            const legendRect = legendEl.getBoundingClientRect();
-            const posX = (legendRect.left - mapRect.left) * scaleX;
-            const posY = (legendRect.top - mapRect.top) * scaleY;
-            const drawW = legendRect.width * scaleX;
-            const drawH = legendRect.height * scaleY;
-
-            ctx.drawImage(legendImg, posX, posY, drawW, drawH);
-            legendDrawn = true;
-          } catch (e) {
-            console.warn("Could not capture legend overlay via toPng:", e);
-          }
+        if (showLegend) {
+          const legendItems = getLegendItems(renderMap, showRoutes);
+          drawCanvasLegendOverlay(
+            ctx,
+            exportCanvas.width,
+            exportCanvas.height,
+            scaleFactor,
+            legendItems
+          );
         }
 
-        if (!legendDrawn) {
-          drawCanvasLegendOverlay(ctx, canvas.width, canvas.height, scaleX);
-        }
-
-        return canvas;
+        return exportCanvas;
       };
 
       await generator.generate();
@@ -583,11 +759,29 @@ export function MapExportModal({
     } finally {
       setExporting(false);
     }
-  }, [mapInstance, format, selectedOption, dpi, defaultFileName, onClose]);
+  }, [
+    mapInstance,
+    format,
+    selectedOption,
+    dpi,
+    defaultFileName,
+    labelScale,
+    avoidOverlap,
+    showCommuneLabels,
+    showTeamLabels,
+    showRoutes,
+    showLegend,
+    onClose,
+  ]);
 
   return (
     <Modal
-      title={<span>Xuất Bản Đồ</span>}
+      title={
+        <div className="flex items-center gap-2">
+          <DownloadOutlined className="text-blue-500" />
+          <span className="font-semibold text-slate-800 dark:text-slate-100">Xuất Bản Đồ</span>
+        </div>
+      }
       open={open}
       onCancel={onClose}
       mask={false}
@@ -606,10 +800,11 @@ export function MapExportModal({
           Xuất bản đồ
         </Button>,
       ]}
-      width="50vw"
+      width={560}
       centered
     >
       <div className="flex flex-col gap-4 py-2">
+        {/* Frame / Aspect Ratio */}
         <div>
           <Typography.Text className="text-xs font-semibold block mb-1 text-slate-700 dark:text-slate-300">
             Tỉ lệ khung hình / Kích thước:
@@ -625,6 +820,7 @@ export function MapExportModal({
           />
         </div>
 
+        {/* Format Selection */}
         <div>
           <Typography.Text className="text-xs font-semibold block mb-1 text-slate-700 dark:text-slate-300">
             Định dạng file:
@@ -653,6 +849,7 @@ export function MapExportModal({
           </Radio.Group>
         </div>
 
+        {/* DPI Selection (for mm formats) or Info */}
         <div>
           <Typography.Text className="text-xs font-semibold block mb-1 text-slate-700 dark:text-slate-300">
             Độ phân giải (DPI):
@@ -662,21 +859,91 @@ export function MapExportModal({
             onChange={(value) => setDpi(value)}
             className="w-full"
             options={[
-              { label: "2400 DPI", value: 2400 },
-              { label: "1800 DPI", value: 1800 },
-              { label: "1200 DPI", value: 1200 },
-              { label: "960 DPI", value: 960 },
-              { label: "800 DPI", value: 800 },
-              { label: "600 DPI", value: 600 },
-              { label: "500 DPI", value: 500 },
-              { label: "400 DPI", value: 400 },
-              { label: "300 DPI", value: 300 },
-              { label: "200 DPI", value: 200 },
-              { label: "150 DPI", value: 150 },
-              { label: "96 DPI", value: 96 },
-              { label: "72 DPI", value: 72 },
+              { label: "600 DPI (Cực kỳ sắc nét)", value: 600 },
+              { label: "500 DPI (Rất cao)", value: 500 },
+              { label: "400 DPI (Sắc nét)", value: 400 },
+              { label: "300 DPI (Tiêu chuẩn in ấn)", value: 300 },
+              { label: "200 DPI (Tiêu chuẩn màn hình)", value: 200 },
+              { label: "150 DPI (Trung bình)", value: 150 },
+              { label: "96 DPI (Nhanh)", value: 96 },
             ]}
           />
+        </div>
+
+        {/* Section: Label Scaling & Collision Settings */}
+        <div className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-200 dark:border-slate-700 flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+              <SettingOutlined className="text-blue-500" />
+              Tỉ lệ & Hiển thị nhãn xã / phường
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 items-center">
+            <div>
+              <Typography.Text className="text-[11px] font-medium block mb-1 text-slate-600 dark:text-slate-400">
+                Cỡ chữ nhãn xã/phường:
+              </Typography.Text>
+              <Select
+                value={labelScale}
+                onChange={(val) => setLabelScale(val as LabelScaleType)}
+                size="small"
+                className="w-full text-xs"
+                options={[
+                  { label: "Tự động cân đối (Khuyên dùng)", value: "auto" },
+                  { label: "Nhỏ gọn (5.5px — ít đè chữ)", value: "small" },
+                  { label: "Tiêu chuẩn (7.5px)", value: "medium" },
+                  { label: "Lớn / Rõ nét (9.5px)", value: "large" },
+                ]}
+              />
+            </div>
+
+            <div className="pt-4">
+              <Checkbox
+                checked={avoidOverlap}
+                onChange={(e) => setAvoidOverlap(e.target.checked)}
+                className="text-xs font-medium text-slate-700 dark:text-slate-300"
+              >
+                Tự động chống chồng lấn nhãn
+              </Checkbox>
+            </div>
+          </div>
+
+          <div>
+            <Typography.Text className="text-[11px] font-medium block mb-1 text-slate-600 dark:text-slate-400">
+              Lớp nhãn muốn hiển thị:
+            </Typography.Text>
+            <div className="flex items-center gap-4 flex-wrap">
+              <Checkbox
+                checked={showCommuneLabels}
+                onChange={(e) => setShowCommuneLabels(e.target.checked)}
+                className="text-xs"
+              >
+                Xã / Phường
+              </Checkbox>
+              <Checkbox
+                checked={showTeamLabels}
+                onChange={(e) => setShowTeamLabels(e.target.checked)}
+                className="text-xs"
+              >
+                Tên Đội CSGT
+              </Checkbox>
+              <Checkbox
+                checked={showRoutes}
+                onChange={(e) => setShowRoutes(e.target.checked)}
+                className="text-xs"
+              >
+                Tuyến đường
+              </Checkbox>
+              <Checkbox
+                checked={showLegend}
+                onChange={(e) => setShowLegend(e.target.checked)}
+                className="text-xs"
+              >
+                Bảng chú giải
+              </Checkbox>
+            </div>
+          </div>
         </div>
 
         <div>
@@ -692,4 +959,3 @@ export function MapExportModal({
     </Modal>
   );
 }
-

@@ -128,7 +128,6 @@ dist
 # pnpm
 .pnpm-store
 pnpm-lock.yaml
-pnpm-workspace.yaml
 
 # yarn v3
 .pnp.*
@@ -148,3 +147,6 @@ vite.config.ts.timestamp-*
 .DS_Store
 
 **/venv
+**/DS. địa bàn.xlsx
+# Wrangler local state
+.wrangler/
