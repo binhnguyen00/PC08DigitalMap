@@ -20,6 +20,7 @@ import {
   fetchHaiphongGeoJson,
   fetchHeadquarters,
   IHeadquarter,
+  ROUTE_FILES,
   SATELLITE_MAP_STYLE,
 } from "@/libs/cdn";
 
@@ -36,6 +37,54 @@ const TYPE_COLORS: Record<string, string> = {
 
 const DEFAULT_COLOR = "#f59e0b";
 const HQ_COLOR = "#a855f7";
+const NATIONAL_ROAD_COLOR = "#ef4444";
+const NATIONAL_ROAD_BUFFER_METERS = 200;
+const NATIONAL_ROAD_FILES = ROUTE_FILES.filter((name) => name.startsWith("QL"));
+const METERS_PER_DEGREE = 111320;
+
+function getDistanceToSegmentMeters(
+  point: [number, number],
+  start: [number, number],
+  end: [number, number],
+): number {
+  const longitudeScale = Math.cos((point[1] * Math.PI) / 180);
+  const startX = (start[0] - point[0]) * longitudeScale * METERS_PER_DEGREE;
+  const startY = (start[1] - point[1]) * METERS_PER_DEGREE;
+  const endX = (end[0] - point[0]) * longitudeScale * METERS_PER_DEGREE;
+  const endY = (end[1] - point[1]) * METERS_PER_DEGREE;
+  const segmentX = endX - startX;
+  const segmentY = endY - startY;
+  const segmentLengthSquared = segmentX * segmentX + segmentY * segmentY;
+  let ratio = 0;
+  if (segmentLengthSquared > 0) {
+    ratio = -(startX * segmentX + startY * segmentY) / segmentLengthSquared;
+    ratio = Math.max(0, Math.min(1, ratio));
+  }
+  const nearestX = startX + ratio * segmentX;
+  const nearestY = startY + ratio * segmentY;
+  return Math.sqrt(nearestX * nearestX + nearestY * nearestY);
+}
+
+function isPointNearLines(point: [number, number], lines: [number, number][][], maxMeters: number): boolean {
+  for (const line of lines) {
+    for (let index = 0; index < line.length - 1; index++) {
+      if (getDistanceToSegmentMeters(point, line[index], line[index + 1]) <= maxMeters) return true;
+    }
+  }
+  return false;
+}
+
+function extractLines(geojson: any): [number, number][][] {
+  const lines: [number, number][][] = [];
+  const features = geojson.type === "FeatureCollection" ? geojson.features : [geojson];
+  for (const feature of features) {
+    const geometry = feature.geometry;
+    if (!geometry) continue;
+    if (geometry.type === "LineString") lines.push(geometry.coordinates);
+    else if (geometry.type === "MultiLineString") lines.push(...geometry.coordinates);
+  }
+  return lines;
+}
 
 function isPointInRing(point: [number, number], ring: [number, number][]): boolean {
   const [x, y] = point;
@@ -216,6 +265,9 @@ export function CameraMapPage() {
   const [selectedDiaBan, setSelectedDiaBan] = React.useState<string | null>(null);
   const [diaBanBoundary, setDiaBanBoundary] = React.useState<any>(null);
   const [isLoadingDiaBan, setIsLoadingDiaBan] = React.useState(false);
+  const [showNationalRoads, setShowNationalRoads] = React.useState(false);
+  const [nationalRoads, setNationalRoads] = React.useState<{ name: string; geojson: any }[]>([]);
+  const [isLoadingNationalRoads, setIsLoadingNationalRoads] = React.useState(false);
 
   React.useEffect(() => {
     fetchCamerasGeoJson()
@@ -266,6 +318,32 @@ export function CameraMapPage() {
       });
   }, [selectedDiaBan]);
 
+  React.useEffect(() => {
+    if (!showNationalRoads || nationalRoads.length > 0) return;
+
+    setIsLoadingNationalRoads(true);
+    Promise.all(
+      NATIONAL_ROAD_FILES.map(async (name) => ({ name, geojson: await fetchGeoJson("TuyenDuong", name) })),
+    )
+      .then((roads) => {
+        setNationalRoads(roads);
+        const bounds = getGeoJSONBounds({
+          type: "FeatureCollection",
+          features: roads.flatMap((road) => road.geojson.features),
+        });
+        if (bounds && mapRef.current) {
+          mapRef.current.fitBounds(bounds, { padding: 60, duration: 1000 });
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to load national road GeoJSON", err);
+        setShowNationalRoads(false);
+      })
+      .finally(() => {
+        setIsLoadingNationalRoads(false);
+      });
+  }, [showNationalRoads, nationalRoads]);
+
   const handleCameraSelect = React.useCallback((camera: any) => {
     setSelectedCamera(camera);
     if (camera && mapRef.current) {
@@ -300,8 +378,15 @@ export function CameraMapPage() {
         return isPointInGeoJSON(f.geometry.coordinates as [number, number], diaBanBoundary);
       });
     }
+    if (showNationalRoads) {
+      const nationalRoadLines = nationalRoads.flatMap((road) => extractLines(road.geojson));
+      features = features.filter((f: any) => {
+        if (!f.geometry || !f.geometry.coordinates) return false;
+        return isPointNearLines(f.geometry.coordinates as [number, number], nationalRoadLines, NATIONAL_ROAD_BUFFER_METERS);
+      });
+    }
     return features;
-  }, [data, selectedDiaBan, diaBanBoundary]);
+  }, [data, selectedDiaBan, diaBanBoundary, showNationalRoads, nationalRoads]);
 
   const filteredGeojson = React.useMemo(() => {
     if (!data) return null;
@@ -421,6 +506,23 @@ export function CameraMapPage() {
               }}
             />
           )}
+
+          {showNationalRoads && nationalRoads.map((road) => (
+            <MapGeoJSON
+              key={`national-road-${road.name}`}
+              id={`national-road-${road.name}`}
+              data={{
+                type: "FeatureCollection",
+                features: road.geojson.features.map((feature: any) => ({ ...feature, properties: {} })),
+              }}
+              fillPaint={false}
+              linePaint={{
+                "line-color": NATIONAL_ROAD_COLOR,
+                "line-width": 4,
+                "line-opacity": 0.9,
+              }}
+            />
+          ))}
 
           <CameraMapLayers
             geojson={filteredGeojson}
@@ -673,6 +775,27 @@ export function CameraMapPage() {
                     />
                   </div>
                 </ConfigProvider>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <div className="text-[11px] font-semibold text-slate-300">
+                  TUYẾN ĐƯỜNG
+                </div>
+                <div className="flex items-center justify-between gap-2 bg-black/40 border border-white/10 rounded-lg px-3 py-1.5">
+                  <div className="flex flex-col">
+                    <span className="text-xs text-white font-medium">Đường quốc lộ</span>
+                    <span className="text-[10px] text-slate-400">
+                      Camera cách quốc lộ ≤ {NATIONAL_ROAD_BUFFER_METERS}m
+                    </span>
+                  </div>
+                  <Switch
+                    size="small"
+                    checked={showNationalRoads}
+                    loading={isLoadingNationalRoads}
+                    onChange={setShowNationalRoads}
+                    style={{ backgroundColor: showNationalRoads ? NATIONAL_ROAD_COLOR : undefined }}
+                  />
+                </div>
               </div>
 
               <Input
