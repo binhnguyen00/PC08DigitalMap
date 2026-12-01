@@ -139,6 +139,7 @@ export async function fetchObjectGroupGeoJson(group: IMapObjectGroup): Promise<G
         properties: {
           ...props,
           label: props.ten_xa || props.ten_tuyen || props.name || fileName,
+          sourceFile: fileName,
         },
       });
     }

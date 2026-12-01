@@ -446,6 +446,12 @@ export function CameraMapPage() {
     [selectedGroup, selectedGroupGeojson]
   );
 
+  // Mỗi file là một tuyến đường / một phường-xã → đếm theo số file, không theo số đoạn.
+  const boundaryObjectCount = React.useMemo(
+    () => new Set((boundaryGeojson?.features ?? []).map((feature) => feature.properties?.sourceFile)).size,
+    [boundaryGeojson]
+  );
+
   const groupRouteSegments = React.useMemo(
     () => (selectedGroup?.geometry === "line" && selectedGroupGeojson ? buildRouteSegments(selectedGroupGeojson) : null),
     [selectedGroup, selectedGroupGeojson]
@@ -1080,7 +1086,7 @@ export function CameraMapPage() {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Badge
-                      count={boundaryGeojson?.features.length || 0}
+                      count={boundaryObjectCount}
                       overflowCount={99999}
                       showZero
                       style={{
