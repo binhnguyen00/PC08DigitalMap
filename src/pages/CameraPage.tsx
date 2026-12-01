@@ -1,4 +1,5 @@
-import { Badge, Checkbox, ConfigProvider, Input, Select, Spin, Switch, Typography } from "antd";
+import { Badge, Checkbox, Divider, Input, Segmented, Spin, Typography } from "antd";
+import { CctvIcon, ClipboardListIcon, LandmarkIcon, SearchIcon } from "@animateicons/react/lucide";
 import React from "react";
 
 import {
@@ -13,19 +14,27 @@ import {
   useMap,
 } from "@/components/map";
 import {
+  BasemapSection,
+  LayerLabel,
+  MapSidebarLayout,
+  SidebarSearchResults,
+  SidebarSection,
+} from "@/components/MapSidebar";
+import {
   fetchCamerasGeoJson,
   fetchHaiphongGeoJson,
   fetchHeadquarters,
   fetchObjectGroupGeoJson,
+  getBasemapStyles,
+  getCityBoundaryPaint,
   IHeadquarter,
   MAP_OBJECT_GROUPS,
-  SATELLITE_MAP_STYLE,
 } from "@/libs/data";
+import { useMapSidebarStore } from "@/stores/mapSidebar";
 
 import {
   DownOutlined,
   EnvironmentOutlined,
-  SearchOutlined,
   UpOutlined,
 } from "@ant-design/icons";
 import { cn } from "@/libs/tailwind";
@@ -37,7 +46,17 @@ const TYPE_COLORS: Record<string, string> = {
 };
 
 const DEFAULT_COLOR = "#f59e0b";
-const HQ_COLOR = "#a855f7";
+
+const LEGEND_BADGE_STYLE: React.CSSProperties = {
+  backgroundColor: "rgba(255,255,255,0.15)",
+  color: "#f1f5f9",
+  boxShadow: "none",
+  border: "1px solid rgba(255,255,255,0.1)",
+  fontSize: "10px",
+  height: "18px",
+  lineHeight: "16px",
+  minWidth: "24px",
+};
 // Camera nằm trong bán kính này quanh tuyến đường thì được coi là camera của tuyến.
 const ROUTE_BUFFER_METERS = 200;
 const METERS_PER_DEGREE = 111320;
@@ -314,6 +333,7 @@ function CameraMapLayers({
 
 export function CameraMapPage() {
   const mapRef = React.useRef<MapRef>(null);
+  const { basemap, showCityBoundary } = useMapSidebarStore();
   const [data, setData] = React.useState<any>(null);
   const [haiphongBoundary, setHaiphongBoundary] = React.useState<any>(null);
   const [searchVal, setSearchVal] = React.useState("");
@@ -532,7 +552,7 @@ export function CameraMapPage() {
           description.toLowerCase().includes(lowerSearch)
         );
       })
-      .slice(0, 5)
+      .slice(0, 20)
       .map((f: any) => ({
         properties: f.properties,
         coordinates: f.geometry.coordinates,
@@ -550,9 +570,114 @@ export function CameraMapPage() {
     return Object.entries(counts).sort((a, b) => b[1] - a[1]);
   }, [areaFilteredFeatures]);
 
+  const headquarterLabel = isDot3 ? "Trụ sở công an" : "Trụ sở";
+  const canShowHeadquarters = !isDot3 || Boolean(checkedAreaGroup);
+  const visibleStats = stats.filter(([type]) => !hiddenTypes.has(type));
+
+  const sidebar = (
+    <>
+      <BasemapSection />
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={ClipboardListIcon} title="Đợt khảo sát">
+        <Segmented<SurveyMode>
+          block
+          value={surveyMode}
+          onChange={handleSurveyModeChange}
+          options={[
+            { value: "dot2", label: "Đợt 2" },
+            { value: "dot3", label: "Đợt 3" },
+          ]}
+        />
+        {isDot3 && (
+          <>
+            <Typography.Text type="secondary" className="text-xs">
+              Camera nằm trong phường/xã hoặc cách tuyến đường được chọn tối đa {ROUTE_BUFFER_METERS}m
+            </Typography.Text>
+            <Checkbox.Group<string> className="flex flex-col gap-2" value={checkedGroupIds} onChange={setCheckedGroupIds}>
+              {MAP_OBJECT_GROUPS.map((group) => (
+                <Checkbox key={group.id} value={group.id}>
+                  <LayerLabel
+                    shape={group.geometry === "area" ? "outline" : "line"}
+                    color={group.color}
+                    label={group.label}
+                  />
+                </Checkbox>
+              ))}
+            </Checkbox.Group>
+            {isLoadingGroup && <Spin size="small" />}
+          </>
+        )}
+      </SidebarSection>
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={LandmarkIcon} title="Địa giới hành chính">
+        <Checkbox
+          checked={showCityBoundary}
+          onChange={(event) => useMapSidebarStore.setState({ showCityBoundary: event.target.checked })}
+        >
+          Thành phố
+        </Checkbox>
+        {!isDot3 && boundaryGroup && (
+          <Checkbox checked={showBoundary} onChange={(event) => setShowBoundary(event.target.checked)}>
+            <LayerLabel
+              shape="outline"
+              color={boundaryGroup.color}
+              label={boundaryGroup.label}
+            />
+          </Checkbox>
+        )}
+      </SidebarSection>
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={CctvIcon} title="Lớp dữ liệu">
+        <Checkbox.Group<string>
+          className="flex flex-col gap-2"
+          value={stats.filter(([type]) => !hiddenTypes.has(type)).map(([type]) => type)}
+          onChange={(values) => setHiddenTypes(new Set(stats.map(([type]) => type).filter((type) => !values.includes(type))))}
+        >
+          {stats.map(([type]) => (
+            <Checkbox key={type} value={type}>
+              <LayerLabel color={TYPE_COLORS[type] || DEFAULT_COLOR} label={`Camera ${type}`} />
+            </Checkbox>
+          ))}
+        </Checkbox.Group>
+        {canShowHeadquarters && (
+          <Checkbox checked={showHeadquarters} onChange={(event) => setShowHeadquarters(event.target.checked)}>
+            <LayerLabel color="#facc15" label={headquarterLabel} />
+          </Checkbox>
+        )}
+      </SidebarSection>
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={SearchIcon} title="Tìm kiếm">
+        <Input.Search
+          allowClear
+          value={searchVal}
+          onChange={(event) => setSearchVal(event.target.value)}
+          placeholder="Tên camera, vị trí, ghi chú..."
+        />
+        {searchVal.trim() && (
+          <SidebarSearchResults
+            items={searchResults.map((camera: any, index: number) => ({
+              key: String(index),
+              title: camera.properties.name,
+              subtitle: camera.properties.type ? `Camera ${camera.properties.type}` : undefined,
+              color: TYPE_COLORS[camera.properties.type] || DEFAULT_COLOR,
+            }))}
+            onSelect={(key) => handleCameraSelect(searchResults[Number(key)])}
+          />
+        )}
+      </SidebarSection>
+    </>
+  );
+
   return (
-    <div className="relative w-full h-[calc(100vh-64px)] flex overflow-hidden">
-      <div className="flex-1 w-full h-full relative">
+    <MapSidebarLayout sidebar={sidebar}>
         {(!data || isFetching) && (
           <div className="absolute inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50">
             <Spin
@@ -570,25 +695,13 @@ export function CameraMapPage() {
           }}
           minZoom={1}
           maxZoom={16}
-          styles={{
-        light: SATELLITE_MAP_STYLE as any,
-            dark: SATELLITE_MAP_STYLE as any,
-          }}
+          styles={getBasemapStyles(basemap)}
         >
           <MapControls position="top-right" showFullscreen showExport showLocate />
           <MapFullscreenTitle subtitle="BẢN ĐỒ CAMERA" />
 
-          {haiphongBoundary && (
-            <MapGeoJSON
-              id="haiphong-boundary"
-              data={haiphongBoundary}
-              fillPaint={false}
-              linePaint={{
-                "line-color": "#3b82f6",
-                "line-width": 3,
-                "line-opacity": 1,
-              }}
-            />
+          {showCityBoundary && haiphongBoundary && (
+            <MapGeoJSON id="haiphong-boundary" data={haiphongBoundary} fillPaint={false} linePaint={getCityBoundaryPaint(basemap)} />
           )}
 
           {loadedActiveGroups.map((boundaryGroup) => (
@@ -882,103 +995,6 @@ export function CameraMapPage() {
             </MapPopup>
           )}
 
-          <div className="absolute top-4 left-4 z-10 w-80 max-w-[calc(100vw-2rem)] flex flex-col gap-3">
-            <div className="bg-black/50 backdrop-blur-md border border-white/15 shadow-2xl rounded-xl p-3 relative flex flex-col gap-2.5">
-              <div className="flex flex-col gap-1">
-                <div className="text-[11px] font-semibold text-slate-300">
-                  ĐỐI TƯỢNG HIỂN THỊ
-                </div>
-                <ConfigProvider
-                  theme={{
-                    token: {
-                      colorText: "#ffffff",
-                      colorTextPlaceholder: "#cbd5e1",
-                      colorIcon: "#cbd5e1",
-                      colorBgElevated: "#0f172a",
-                      colorBgContainer: "transparent",
-                    },
-                  }}
-                >
-                  <div className="w-full bg-black/40! border border-white/10! hover:border-white/20! rounded-lg overflow-hidden flex items-center transition-colors">
-                    <Select
-                      variant="borderless"
-                      value={surveyMode}
-                      onChange={(val) => handleSurveyModeChange(val)}
-                      loading={isLoadingGroup}
-                      className="w-full text-xs text-white! [&_.ant-select-selector]:rounded-lg! [&_.ant-select-selection-item]:text-white! [&_.ant-select-selection-placeholder]:text-slate-300! [&_.ant-select-arrow]:text-slate-300! [&_.ant-select-clear]:text-slate-300!"
-                      popupClassName="[&_.ant-select-item]:text-slate-200! [&_.ant-select-item-option-selected]:bg-blue-600/40! [&_.ant-select-item-option-selected]:text-white! [&_.ant-select-item-option-active]:bg-white/10! [&_.ant-select-item-option-active]:text-white! bg-slate-900/95! backdrop-blur-md! border! border-white/15!"
-                      options={[
-                        { value: "dot2", label: "Khảo sát đợt 2" },
-                        { value: "dot3", label: "Khảo sát đợt 3" },
-                      ]}
-                    />
-                  </div>
-                  {isDot3 && (
-                    <Checkbox.Group
-                      value={checkedGroupIds}
-                      onChange={(values) => setCheckedGroupIds(values as string[])}
-                      className="flex flex-col gap-1.5 mt-1.5 px-1"
-                    >
-                      {MAP_OBJECT_GROUPS.map((group) => (
-                        <Checkbox key={group.id} value={group.id} className="text-xs! text-slate-100!">
-                          <span className="inline-flex items-center gap-1.5">
-                            <span
-                              className={cn("w-2.5 h-2.5 shrink-0", group.geometry === "area" ? "rounded-sm" : "rounded-full")}
-                              style={{ backgroundColor: group.color }}
-                            />
-                            {group.label}
-                            {group.geometry === "line" && (
-                              <span className="text-[10px] text-slate-400">(≤ {ROUTE_BUFFER_METERS}m)</span>
-                            )}
-                          </span>
-                        </Checkbox>
-                      ))}
-                    </Checkbox.Group>
-                  )}
-                </ConfigProvider>
-              </div>
-
-              <Input
-                allowClear
-                value={searchVal}
-                onChange={(e) => {
-                  setSearchVal(e.target.value);
-                }}
-                placeholder="Tìm kiếm camera..."
-                className="bg-black/40! border-white/10! hover:border-white/20! focus:border-blue-500! text-white! text-xs py-1.5 px-3 rounded-lg [&_input]:text-white! [&_input::placeholder]:text-slate-300! [&_.ant-input-clear-icon]:text-slate-300!"
-                prefix={<SearchOutlined className="text-slate-300 mr-1 text-[13px]" />}
-              />
-
-              {searchResults.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-black/75 backdrop-blur-lg border border-white/15 shadow-2xl rounded-xl overflow-hidden z-20 flex flex-col max-h-60 overflow-y-auto">
-                  {searchResults.map((camera: any) => (
-                    <div
-                      key={`search-res-${camera.properties.id}`}
-                      onClick={() => {
-                        handleCameraSelect(camera);
-                        setSearchVal("");
-                      }}
-                      className="px-3.5 py-2 hover:bg-white/10 cursor-pointer flex flex-col gap-0.5 border-b border-white/5 last:border-0 transition-colors"
-                    >
-                      <div className="text-slate-100 font-medium text-xs truncate">
-                        {camera.properties.name}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="w-1.5 h-1.5 rounded-full shrink-0"
-                          style={{ backgroundColor: TYPE_COLORS[camera.properties.type] || DEFAULT_COLOR }}
-                        />
-                        <span className="text-slate-400 text-[10px] uppercase font-semibold">
-                          {camera.properties.type}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
           {/* Legend Panel at bottom-right */}
           <div
             data-export-overlay="legend"
@@ -1013,180 +1029,65 @@ export function CameraMapPage() {
             </div>
             {isLegendOpen && (
               <div className="flex flex-col gap-2">
-              {stats.map(([type, count]) => {
-                const color = TYPE_COLORS[type] || DEFAULT_COLOR;
-                const visible = !hiddenTypes.has(type);
-                return (
+                {visibleStats.map(([type, count]) => (
                   <div key={type} className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 truncate">
                       <div
-                        className="w-3 h-3 rounded-full border border-white/40 shrink-0 shadow-sm transition-opacity"
-                        style={{ backgroundColor: color, opacity: visible ? 1 : 0.3 }}
+                        className="w-3 h-3 rounded-full border border-white/40 shrink-0 shadow-sm"
+                        style={{ backgroundColor: TYPE_COLORS[type] || DEFAULT_COLOR }}
                       />
-                      <span className={`text-[11px] font-medium truncate transition-opacity ${visible ? "text-slate-100" : "text-slate-400"}`}>{type}</span>
+                      <span className="text-[11px] font-medium truncate text-slate-100">{type}</span>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Badge
-                        count={count}
-                        overflowCount={99999}
-                        style={{
-                          backgroundColor: visible ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.05)",
-                          color: visible ? "#f1f5f9" : "#64748b",
-                          boxShadow: "none",
-                          border: "1px solid rgba(255,255,255,0.1)",
-                          fontSize: "10px",
-                          height: "18px",
-                          lineHeight: "16px",
-                          minWidth: "24px",
-                        }}
-                      />
-                      <Switch
-                        size="small"
-                        checked={visible}
-                        onChange={(checked) => {
-                          setHiddenTypes((prev) => {
-                            const next = new Set(prev);
-                            if (checked) next.delete(type);
-                            else next.add(type);
-                            return next;
-                          });
-                        }}
-                        style={{ backgroundColor: visible ? color : undefined }}
-                      />
-                    </div>
+                    <Badge count={count} overflowCount={99999} style={LEGEND_BADGE_STYLE} />
                   </div>
-                );
-              })}
+                ))}
 
-              {(!isDot3 || checkedAreaGroup) && (
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 truncate">
-                    <svg viewBox="0 0 24 24" className="w-3 h-3 shrink-0" style={{ opacity: showHeadquarters ? 1 : 0.3 }}>
-                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#f59e0b" strokeWidth="0.5" />
-                    </svg>
-                    <span className={`text-[11px] font-medium truncate transition-opacity ${showHeadquarters ? "text-slate-100" : "text-slate-400"}`}>{isDot3 ? "Trụ sở công an" : "Trụ sở"}</span>
+                {canShowHeadquarters && showHeadquarters && (
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 truncate">
+                      <svg viewBox="0 0 24 24" className="w-3 h-3 shrink-0">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#f59e0b" strokeWidth="0.5" />
+                      </svg>
+                      <span className="text-[11px] font-medium truncate text-slate-100">{headquarterLabel}</span>
+                    </div>
+                    <Badge count={visibleHeadquarters.length} showZero overflowCount={99999} style={LEGEND_BADGE_STYLE} />
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                )}
+
+                {activeGroups.map((group) => (
+                  <div key={group.id} className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 truncate">
+                      <div
+                        className={cn("w-3 h-3 shrink-0", group.geometry === "area" ? "rounded-sm border-2 border-dashed" : "rounded-full")}
+                        style={group.geometry === "area" ? { borderColor: group.color } : { backgroundColor: group.color }}
+                      />
+                      <span className="text-[11px] font-medium truncate text-slate-100">{group.label}</span>
+                    </div>
                     <Badge
-                      count={visibleHeadquarters.length}
+                      count={groupGeojsonCache[group.id] ? groupObjectCounts[group.id] || 0 : "…"}
                       showZero
                       overflowCount={99999}
-                      style={{
-                        backgroundColor: showHeadquarters ? `${HQ_COLOR}33` : "rgba(255,255,255,0.05)",
-                        color: showHeadquarters ? "#d8b4fe" : "#64748b",
-                        boxShadow: "none",
-                        border: `1px solid ${showHeadquarters ? HQ_COLOR + "66" : "rgba(255,255,255,0.1)"}`,
-                        fontSize: "10px",
-                        height: "18px",
-                        lineHeight: "16px",
-                        minWidth: "24px",
-                      }}
-                    />
-                    <Switch
-                      size="small"
-                      checked={showHeadquarters}
-                      onChange={setShowHeadquarters}
-                      style={{ backgroundColor: showHeadquarters ? HQ_COLOR : undefined }}
+                      style={LEGEND_BADGE_STYLE}
                     />
                   </div>
-                </div>
-              )}
+                ))}
 
-              {!isDot3 && boundaryGroup && (
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between border-t border-white/10 pt-2 mt-1">
                   <div className="flex items-center gap-2 truncate">
-                    <div
-                      className={cn("w-3 h-3 shrink-0", boundaryGroup.geometry === "area" ? "rounded-sm border-2 border-dashed" : "rounded-full")}
-                      style={{
-                        ...(boundaryGroup.geometry === "area" ? { borderColor: boundaryGroup.color } : { backgroundColor: boundaryGroup.color }),
-                        opacity: showBoundary ? 1 : 0.3,
-                      }}
-                    />
-                    <span className={`text-[11px] font-medium truncate transition-opacity ${showBoundary ? "text-slate-100" : "text-slate-400"}`}>
-                      {boundaryGroup.label}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Badge
-                      count={groupObjectCounts[boundaryGroup.id] || 0}
-                      overflowCount={99999}
-                      showZero
-                      style={{
-                        backgroundColor: showBoundary ? `${boundaryGroup.color}33` : "rgba(255,255,255,0.05)",
-                        color: showBoundary ? "#f1f5f9" : "#64748b",
-                        boxShadow: "none",
-                        border: `1px solid ${showBoundary ? boundaryGroup.color + "66" : "rgba(255,255,255,0.1)"}`,
-                        fontSize: "10px",
-                        height: "18px",
-                        lineHeight: "16px",
-                        minWidth: "24px",
-                      }}
-                    />
-                    <Switch
-                      size="small"
-                      checked={showBoundary}
-                      onChange={setShowBoundary}
-                      loading={showBoundary && !groupGeojsonCache[boundaryGroup.id]}
-                      style={{ backgroundColor: showBoundary ? boundaryGroup.color : undefined }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {isDot3 && activeGroups.map((group) => (
-                <div key={group.id} className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 truncate">
-                    <div
-                      className={cn("w-3 h-3 shrink-0", group.geometry === "area" ? "rounded-sm border-2 border-dashed" : "rounded-full")}
-                      style={group.geometry === "area" ? { borderColor: group.color } : { backgroundColor: group.color }}
-                    />
-                    <span className="text-[11px] font-medium truncate text-slate-100">{group.label}</span>
+                    <div className="w-3 h-3 rounded-full border border-white/40 shrink-0 shadow-sm bg-white/25" />
+                    <span className="text-[11px] font-bold text-slate-100 truncate">Tổng số</span>
                   </div>
                   <Badge
-                    count={groupGeojsonCache[group.id] ? groupObjectCounts[group.id] || 0 : "…"}
-                    overflowCount={99999}
+                    count={filteredGeojson?.features?.length || 0}
                     showZero
-                    style={{
-                      backgroundColor: `${group.color}33`,
-                      color: "#f1f5f9",
-                      boxShadow: "none",
-                      border: `1px solid ${group.color}66`,
-                      fontSize: "10px",
-                      height: "18px",
-                      lineHeight: "16px",
-                      minWidth: "24px",
-                    }}
+                    overflowCount={99999}
+                    style={{ ...LEGEND_BADGE_STYLE, backgroundColor: "rgba(255, 255, 255, 0.25)", fontWeight: "bold" }}
                   />
                 </div>
-              ))}
-
-              <div className="flex items-center justify-between border-t border-white/10 pt-2 mt-1">
-                <div className="flex items-center gap-2 truncate">
-                  <div className="w-3 h-3 rounded-full border border-white/40 shrink-0 shadow-sm bg-white/25" />
-                  <span className="text-[11px] font-bold text-slate-100 truncate">Tổng số</span>
-                </div>
-                <Badge
-                  count={areaFilteredFeatures?.length || 0}
-                  overflowCount={99999}
-                  showZero
-                  style={{
-                    backgroundColor: "rgba(255, 255, 255, 0.25)",
-                    color: "#ffffff",
-                    boxShadow: "none",
-                    border: "1px solid rgba(255, 255, 255, 0.15)",
-                    fontSize: "10px",
-                    fontWeight: "bold",
-                    height: "18px",
-                    lineHeight: "16px",
-                    minWidth: "24px",
-                  }}
-                />
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
         </Map>
-      </div>
-    </div>
+    </MapSidebarLayout>
   );
 }

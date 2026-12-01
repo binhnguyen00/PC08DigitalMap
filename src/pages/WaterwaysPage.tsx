@@ -2,20 +2,19 @@ import {
   Badge,
   Button,
   Card,
-  ConfigProvider,
+  Checkbox,
   Descriptions,
   Divider,
   Flex,
   Input,
-  List,
   Modal,
   Select,
   Space,
   Spin,
-  Switch,
   Tag,
   Typography,
 } from "antd";
+import { AnchorIcon, LandmarkIcon, SearchIcon, UsersIcon, WaypointsIcon } from "@animateicons/react/lucide";
 import React from "react";
 
 import {
@@ -28,21 +27,29 @@ import {
   MarkerContent,
   useMap,
 } from "@/components/map";
+import {
+  BasemapSection,
+  LayerLabel,
+  MapSidebarLayout,
+  SidebarSearchResults,
+  SidebarSection,
+} from "@/components/MapSidebar";
 import { IBenBaiProperties } from "@/interfaces";
 import {
   fetchBenBaiGeoJson,
   fetchHaiphongGeoJson,
   fetchTuyenSongGeoJson,
-  SATELLITE_MAP_STYLE,
+  getBasemapStyles,
+  getCityBoundaryPaint,
 } from "@/libs/data";
 import { cn } from "@/libs/tailwind";
+import { useMapSidebarStore } from "@/stores/mapSidebar";
 
 import {
   DownOutlined,
   EnvironmentOutlined,
   ExportOutlined,
   PhoneOutlined,
-  SearchOutlined,
   UpOutlined,
 } from "@ant-design/icons";
 
@@ -320,6 +327,7 @@ function BenBaiMapLayers({
 
 export function WaterwaysPage() {
   const mapRef = React.useRef<MapRef>(null);
+  const { basemap, showCityBoundary } = useMapSidebarStore();
   const [data, setData] = React.useState<any>(null);
   const [tuyenSongData, setTuyenSongData] = React.useState<any>(null);
   const [haiphongBoundary, setHaiphongBoundary] = React.useState<any>(null);
@@ -429,7 +437,7 @@ export function WaterwaysPage() {
           properties.managementUnit,
         ].some((value) => (value || "").toLowerCase().includes(lowerSearch));
       })
-      .slice(0, 8)
+      .slice(0, 20)
       .map((feature: any) => ({
         properties: feature.properties,
         coordinates: feature.geometry.coordinates,
@@ -454,9 +462,108 @@ export function WaterwaysPage() {
 
   const selectedProperties = selectedBenBai?.properties;
 
+  const visiblePermitStats = permitStats.filter((item) => !hiddenPermitStatuses.has(item.id));
+
+  const selectSearchResult = (key: string) => {
+    const benBai = searchResults.find((item: ISelectedBenBai) => String(item.properties.id) === key);
+    if (!benBai) return;
+    setSelectedBenBai(benBai);
+    mapRef.current?.flyTo({ center: benBai.coordinates, zoom: 15, duration: 1000 });
+  };
+
+  const sidebar = (
+    <>
+      <BasemapSection />
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={LandmarkIcon} title="Địa giới hành chính">
+        <Checkbox
+          checked={showCityBoundary}
+          onChange={(event) => useMapSidebarStore.setState({ showCityBoundary: event.target.checked })}
+        >
+          Thành phố
+        </Checkbox>
+      </SidebarSection>
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={UsersIcon} title="Đơn vị quản lý">
+        <Select
+          allowClear
+          className="w-full"
+          placeholder="Tất cả đơn vị"
+          value={selectedTeam}
+          onChange={(value) => setSelectedTeam(value || null)}
+          options={TEAMS.map((team) => ({
+            value: team.id,
+            label: <LayerLabel color={team.color} label={team.label} />,
+          }))}
+        />
+      </SidebarSection>
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={AnchorIcon} title="Cảng, bến, bãi">
+        <Checkbox.Group<string>
+          className="flex flex-col gap-2"
+          value={permitStats.filter((item) => !hiddenPermitStatuses.has(item.id)).map((item) => item.id)}
+          onChange={(values) =>
+            setHiddenPermitStatuses(new Set(PERMIT_STATUSES.map((item) => item.id).filter((id) => !values.includes(id))))
+          }
+        >
+          {permitStats.map((item) => (
+            <Checkbox key={item.id} value={item.id}>
+              <LayerLabel color={item.color} label={item.label} />
+            </Checkbox>
+          ))}
+        </Checkbox.Group>
+      </SidebarSection>
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={WaypointsIcon} title="Tuyến sông">
+        <Checkbox.Group<string>
+          className="flex flex-col gap-2"
+          value={riverTeamStats.filter((team) => !hiddenRiverTeams.has(team.id)).map((team) => team.id)}
+          onChange={(values) =>
+            setHiddenRiverTeams(new Set(RIVER_TEAMS.map((team) => team.id).filter((id) => !values.includes(id))))
+          }
+        >
+          {riverTeamStats.map((team) => (
+            <Checkbox key={team.id} value={team.id}>
+              <LayerLabel shape="line" color={team.color} label={team.label} />
+            </Checkbox>
+          ))}
+        </Checkbox.Group>
+      </SidebarSection>
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={SearchIcon} title="Tìm kiếm">
+        <Input.Search
+          allowClear
+          value={searchValue}
+          onChange={(event) => setSearchValue(event.target.value)}
+          placeholder="Tên bến, chủ bến, SĐT, vị trí..."
+        />
+        {searchValue.trim() && (
+          <SidebarSearchResults
+            items={searchResults.map((benBai: ISelectedBenBai) => ({
+              key: String(benBai.properties.id),
+              title: benBai.properties.name,
+              subtitle: [benBai.properties.managementUnit || "Chưa gán đơn vị", benBai.properties.location].filter(Boolean).join(" · "),
+              color: PERMIT_COLORS[benBai.properties.permitStatus] || DEFAULT_COLOR,
+            }))}
+            onSelect={selectSearchResult}
+          />
+        )}
+      </SidebarSection>
+    </>
+  );
+
   return (
-    <div className="relative w-full h-[calc(100vh-64px)] flex overflow-hidden">
-      <div className="flex-1 w-full h-full relative">
+    <MapSidebarLayout sidebar={sidebar}>
         {!data && (
           <div className="absolute inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50">
             <Spin
@@ -478,25 +585,13 @@ export function WaterwaysPage() {
           }}
           minZoom={1}
           maxZoom={16}
-          styles={{
-            light: SATELLITE_MAP_STYLE as any,
-            dark: SATELLITE_MAP_STYLE as any,
-          }}
+          styles={getBasemapStyles(basemap)}
         >
           <MapControls position="top-right" showFullscreen showExport showLocate />
           <MapFullscreenTitle subtitle="BẢN ĐỒ BẾN BÃI" />
 
-          {haiphongBoundary && (
-            <MapGeoJSON
-              id="haiphong-boundary"
-              data={haiphongBoundary}
-              fillPaint={false}
-              linePaint={{
-                "line-color": "#3b82f6",
-                "line-width": 1.2,
-                "line-opacity": 1,
-              }}
-            />
+          {showCityBoundary && haiphongBoundary && (
+            <MapGeoJSON id="haiphong-boundary" data={haiphongBoundary} fillPaint={false} linePaint={getCityBoundaryPaint(basemap)} />
           )}
 
           <TuyenSongMapLayers geojson={filteredTuyenSongGeojson} />
@@ -537,103 +632,6 @@ export function WaterwaysPage() {
               </MarkerContent>
             </MapMarker>
           )}
-
-          <div className="absolute top-4 left-4 z-10 w-80 max-w-[calc(100vw-2rem)] flex flex-col gap-3">
-            <Card
-              size="small"
-              className="bg-black/50! backdrop-blur-md! border-white/15! shadow-2xl! rounded-xl!"
-              styles={{ body: { padding: 12 } }}
-            >
-              <Flex vertical gap={10} className="relative">
-                <Flex vertical gap={4}>
-                  <Typography.Text className="text-[11px]! font-semibold! text-slate-300! uppercase! tracking-wider!">
-                    Đơn vị quản lý
-                  </Typography.Text>
-                  <ConfigProvider
-                    theme={{
-                      token: {
-                        colorText: "#ffffff",
-                        colorTextPlaceholder: "#cbd5e1",
-                        colorIcon: "#cbd5e1",
-                        colorBgElevated: "#0f172a",
-                        colorBgContainer: "transparent",
-                      },
-                    }}
-                  >
-                    <div className="w-full bg-black/40! border border-white/10! hover:border-white/20! rounded-lg overflow-hidden flex items-center transition-colors">
-                      <Select
-                        allowClear
-                        variant="borderless"
-                        placeholder="Tất cả đơn vị"
-                        value={selectedTeam}
-                        onChange={(value) => setSelectedTeam(value || null)}
-                        className="w-full text-xs text-white! [&_.ant-select-selector]:rounded-lg! [&_.ant-select-selection-item]:text-white! [&_.ant-select-selection-placeholder]:text-slate-300! [&_.ant-select-arrow]:text-slate-300! [&_.ant-select-clear]:text-slate-300!"
-                        popupClassName="[&_.ant-select-item]:text-slate-200! [&_.ant-select-item-option-selected]:bg-blue-600/40! [&_.ant-select-item-option-selected]:text-white! [&_.ant-select-item-option-active]:bg-white/10! [&_.ant-select-item-option-active]:text-white! bg-slate-900/95! backdrop-blur-md! border! border-white/15!"
-                        options={[
-                          { value: "", label: "Tất cả đơn vị" },
-                          ...TEAMS.map((team) => ({ value: team.id, label: team.label })),
-                        ]}
-                      />
-                    </div>
-                  </ConfigProvider>
-                </Flex>
-
-                <Input
-                  allowClear
-                  value={searchValue}
-                  onChange={(event) => setSearchValue(event.target.value)}
-                  placeholder="Tìm tên bến, chủ bến, SĐT, vị trí..."
-                  className="bg-black/40! border-white/10! hover:border-white/20! focus:border-blue-500! text-white! text-xs py-1.5 px-3 rounded-lg [&_input]:text-white! [&_input::placeholder]:text-slate-300! [&_.ant-input-clear-icon]:text-slate-300!"
-                  prefix={<SearchOutlined className="text-slate-300 mr-1 text-[13px]" />}
-                />
-
-                {searchResults.length > 0 && (
-                  <Card
-                    size="small"
-                    className="absolute! top-full! left-0! right-0! mt-1! bg-black/85! backdrop-blur-lg! border-white/15! shadow-2xl! rounded-xl! z-20! max-h-72! overflow-y-auto!"
-                    styles={{ body: { padding: 0 } }}
-                  >
-                    <List
-                      size="small"
-                      dataSource={searchResults}
-                      renderItem={(benBai: ISelectedBenBai) => (
-                        <List.Item
-                          key={`search-result-${benBai.properties.id}`}
-                          onClick={() => {
-                            setSelectedBenBai(benBai);
-                            setSearchValue("");
-                            mapRef.current?.flyTo({ center: benBai.coordinates, zoom: 15, duration: 1000 });
-                          }}
-                          className="cursor-pointer! px-3.5! py-2! hover:bg-white/10! border-b! border-white/5! last:border-0! transition-colors"
-                        >
-                          <Flex vertical gap={2} className="w-full min-w-0">
-                            <Typography.Text ellipsis className="text-slate-100! font-medium! text-xs!">
-                              {benBai.properties.name}
-                            </Typography.Text>
-                            <Flex align="center" gap={6} className="min-w-0">
-                              <span
-                                className="w-1.5 h-1.5 rounded-full shrink-0"
-                                style={{
-                                  backgroundColor:
-                                    PERMIT_COLORS[benBai.properties.permitStatus] || DEFAULT_COLOR,
-                                }}
-                              />
-                              <Typography.Text className="text-slate-400! text-[10px]! font-semibold! shrink-0">
-                                {benBai.properties.managementUnit || "Chưa gán"}
-                              </Typography.Text>
-                              <Typography.Text ellipsis className="text-slate-400! text-[10px]!">
-                                {benBai.properties.location}
-                              </Typography.Text>
-                            </Flex>
-                          </Flex>
-                        </List.Item>
-                      )}
-                    />
-                  </Card>
-                )}
-              </Flex>
-            </Card>
-          </div>
 
           <Card
             data-export-overlay="legend"
@@ -681,57 +679,28 @@ export function WaterwaysPage() {
                   Bến bãi
                 </Typography.Text>
 
-                {permitStats.map((item) => {
-                  const visible = !hiddenPermitStatuses.has(item.id);
-                  return (
-                    <Flex key={item.id} align="center" justify="space-between" gap={8} className="items-center">
-                      <Flex align="center" gap={8} className="truncate min-w-0 items-center">
-                        <span
-                          className="w-3 h-3 rounded-full border border-white/40 shrink-0 shadow-sm transition-opacity"
-                          style={{ backgroundColor: item.color, opacity: visible ? 1 : 0.3 }}
-                        />
-                        <Typography.Text
-                          ellipsis
-                          className={cn(
-                            "text-[11px]! font-medium! truncate! transition-opacity text-slate-200",
-                            visible ? "text-slate-100!" : "text-slate-400!"
-                          )}
-                        >
-                          {item.label}
-                        </Typography.Text>
-                      </Flex>
-                      <Space size={8} className="shrink-0">
-                        <Badge
-                          count={item.count}
-                          overflowCount={99999}
-                          style={{
-                            backgroundColor: visible ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.05)",
-                            color: visible ? "#f1f5f9" : "#64748b",
-                            boxShadow: "none",
-                            border: "1px solid rgba(255,255,255,0.1)",
-                            fontSize: "10px",
-                            height: "18px",
-                            lineHeight: "16px",
-                            minWidth: "24px",
-                          }}
-                        />
-                        <Switch
-                          size="small"
-                          checked={visible}
-                          onChange={(checked) => {
-                            setHiddenPermitStatuses((previous) => {
-                              const next = new Set(previous);
-                              if (checked) next.delete(item.id);
-                              else next.add(item.id);
-                              return next;
-                            });
-                          }}
-                          style={{ backgroundColor: visible ? item.color : undefined }}
-                        />
-                      </Space>
-                    </Flex>
-                  );
-                })}
+                {visiblePermitStats.map((item) => (
+                  <div key={item.id} className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 truncate min-w-0">
+                      <span className="w-3 h-3 rounded-full border border-white/40 shrink-0 shadow-sm" style={{ backgroundColor: item.color }} />
+                      <span className="text-[11px] font-medium truncate text-slate-100">{item.label}</span>
+                    </div>
+                    <Badge
+                      count={item.count}
+                      overflowCount={99999}
+                      style={{
+                        backgroundColor: "rgba(255,255,255,0.15)",
+                        color: "#f1f5f9",
+                        boxShadow: "none",
+                        border: "1px solid rgba(255,255,255,0.1)",
+                        fontSize: "10px",
+                        height: "18px",
+                        lineHeight: "16px",
+                        minWidth: "24px",
+                      }}
+                    />
+                  </div>
+                ))}
 
                 <Divider className="my-1! border-white/10!" />
 
@@ -762,7 +731,6 @@ export function WaterwaysPage() {
             )}
           </Card>
         </Map>
-      </div>
 
       <Modal
         open={isModalOpen && Boolean(selectedProperties)}
@@ -1032,6 +1000,6 @@ export function WaterwaysPage() {
           </Flex>
         )}
       </Modal>
-    </div>
+    </MapSidebarLayout>
   );
 }

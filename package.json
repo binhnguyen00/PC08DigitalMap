@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@animateicons/react": "^0.13.0",
     "@ant-design/icons": "^6.3.2",
     "@ant-design/x": "^2.8.0",
     "@base-ui/react": "^1.6.0",

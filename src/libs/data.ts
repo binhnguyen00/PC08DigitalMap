@@ -44,6 +44,37 @@ export const SATELLITE_MAP_STYLE = {
 } as const;
 
 
+const SATELLITE_IMAGERY_TILES = [0, 1, 2, 3].map((server) => `https://mt${server}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi`);
+
+export const SATELLITE_IMAGERY_STYLE = {
+  version: 8,
+  glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
+  sources: {
+    imagery: {
+      type: "raster",
+      tiles: SATELLITE_IMAGERY_TILES,
+      tileSize: 256,
+      maxzoom: 22,
+    },
+  },
+  layers: [{ id: "imagery-tiles", type: "raster", source: "imagery" }],
+} as const;
+
+const DEFAULT_BASEMAP_STYLES = { light: SATELLITE_MAP_STYLE as any, dark: SATELLITE_MAP_STYLE as any };
+const SATELLITE_BASEMAP_STYLES = { light: SATELLITE_IMAGERY_STYLE as any, dark: SATELLITE_IMAGERY_STYLE as any };
+
+export function getBasemapStyles(basemap: "default" | "satellite") {
+  return basemap === "satellite" ? SATELLITE_BASEMAP_STYLES : DEFAULT_BASEMAP_STYLES;
+}
+
+export function getCityBoundaryPaint(basemap: "default" | "satellite") {
+  return {
+    "line-color": basemap === "satellite" ? "#ffffff" : "#1d4ed8",
+    "line-width": 2,
+    "line-opacity": 1,
+  };
+}
+
 const baseName = (path: string) => (path.split("/").pop() || "").replace(/\.geojson$/i, "");
 const filesIn = (folder: string) => DATA_FILES.filter((path) => path.startsWith(`${folder}/`) && path.endsWith(".geojson"));
 const dataUrl = (path: string) => `${DATA_BASE_URL}/${path.split("/").map(encodeURIComponent).join("/")}`;

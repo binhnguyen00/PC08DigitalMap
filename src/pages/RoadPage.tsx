@@ -1,11 +1,27 @@
 import { useMany } from "@refinedev/core";
-import { FloatButton, Spin, Typography } from "antd";
+import { Checkbox, Divider, FloatButton, Input, Spin, Typography } from "antd";
 import type * as GeoJSON from "geojson";
+import { LandmarkIcon, RouteIcon, SearchIcon, UsersIcon } from "@animateicons/react/lucide";
 import React from "react";
 
 import { Map, MapControls, MapFullscreenTitle, MapGeoJSON, MapMarker, MapPopup, MapRef, MarkerContent } from "@/components/map";
+import {
+  BasemapSection,
+  LayerLabel,
+  MapSidebarLayout,
+  SidebarSearchResults,
+  SidebarSection,
+} from "@/components/MapSidebar";
 import { IAreaItem, IRouteItem } from "@/interfaces";
-import { AREA_FILES, AREA_TEAM_MAP, ROUTE_FILES, SATELLITE_MAP_STYLE } from "@/libs/data";
+import {
+  AREA_FILES,
+  AREA_TEAM_MAP,
+  fetchHaiphongGeoJson,
+  getBasemapStyles,
+  getCityBoundaryPaint,
+  ROUTE_FILES,
+} from "@/libs/data";
+import { useMapSidebarStore } from "@/stores/mapSidebar";
 import {
   CompassOutlined,
   DownOutlined,
@@ -33,6 +49,40 @@ const TEAMS = [
 const DEFAULT_AREA_COLOR = "#94a3b8";
 const QL_ROUTE_COLOR = "#FC4C02";
 const OTHER_ROUTE_COLOR = "#0033ff";
+
+const ROUTE_CATEGORIES = [
+  { id: "QL", label: "Quốc lộ", color: QL_ROUTE_COLOR },
+  { id: "ĐT", label: "Đường tỉnh", color: OTHER_ROUTE_COLOR },
+  { id: "KHAC", label: "Tuyến khác", color: OTHER_ROUTE_COLOR },
+];
+
+function getRouteCategory(routeId: string) {
+  const name = routeId.normalize("NFC").trim().toUpperCase();
+  if (name.startsWith("QL")) return "QL";
+  if (name.startsWith("ĐT")) return "ĐT";
+  return "KHAC";
+}
+
+function getGeoJsonBounds(geojson: any): [[number, number], [number, number]] | null {
+  let minLng = Infinity;
+  let minLat = Infinity;
+  let maxLng = -Infinity;
+  let maxLat = -Infinity;
+
+  const visit = (coordinates: any) => {
+    if (typeof coordinates?.[0] === "number") {
+      minLng = Math.min(minLng, coordinates[0]);
+      minLat = Math.min(minLat, coordinates[1]);
+      maxLng = Math.max(maxLng, coordinates[0]);
+      maxLat = Math.max(maxLat, coordinates[1]);
+      return;
+    }
+    if (Array.isArray(coordinates)) coordinates.forEach(visit);
+  };
+
+  for (const feature of geojson?.features || []) visit(feature.geometry?.coordinates);
+  return Number.isFinite(minLng) ? [[minLng, minLat], [maxLng, maxLat]] : null;
+}
 
 const ROUTE_COLORS: Record<string, string> = {
   QL5: QL_ROUTE_COLOR,
@@ -247,8 +297,21 @@ export const RoadPage: React.FC = () => {
     ids: ROUTE_FILES,
   });
 
+  const { basemap, showCityBoundary } = useMapSidebarStore();
   const [selectedFeature, setSelectedFeature] = React.useState<IHoverInfo | null>(null);
   const [isLegendOpen, setIsLegendOpen] = React.useState(true);
+  const [haiphongBoundary, setHaiphongBoundary] = React.useState<any>(null);
+  const [visibleTeamIds, setVisibleTeamIds] = React.useState<string[]>(TEAMS.map((team) => team.id));
+  const [visibleRouteCategories, setVisibleRouteCategories] = React.useState<string[]>(
+    ROUTE_CATEGORIES.map((category) => category.id)
+  );
+  const [searchTerm, setSearchTerm] = React.useState("");
+
+  React.useEffect(() => {
+    fetchHaiphongGeoJson()
+      .then(setHaiphongBoundary)
+      .catch((error) => console.error("Failed to load Hải Phòng boundary GeoJSON", error));
+  }, []);
 
   const areaItems = React.useMemo<IAreaItem[]>(() => areaQuery?.data?.data || [], [areaQuery?.data]);
   const routeItems = React.useMemo<IRouteItem[]>(() => routeQuery?.data?.data || [], [routeQuery?.data]);
@@ -305,7 +368,7 @@ export const RoadPage: React.FC = () => {
       return [
         {
           type: "Feature" as const,
-          properties: {},
+          properties: { team: team.id },
           geometry: {
             type: "Point" as const,
             coordinates: [median(points.map((point) => point[0])), median(points.map((point) => point[1]))],
@@ -319,6 +382,152 @@ export const RoadPage: React.FC = () => {
       features,
     };
   }, [areaCentersGeoJson]);
+
+  const routeCategoryCounts = React.useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const item of routeItems) {
+      const category = getRouteCategory(item.id);
+      counts[category] = (counts[category] || 0) + 1;
+    }
+    return counts;
+  }, [routeItems]);
+
+  const visibleAreaItems = areaItems.filter((item) => visibleTeamIds.includes(AREA_TEAM_MAP[item.id]));
+  const visibleRouteItems = routeItems.filter((item) => visibleRouteCategories.includes(getRouteCategory(item.id)));
+  const visibleTeams = TEAMS.filter((team) => visibleTeamIds.includes(team.id));
+
+  const visibleAreaCentersGeoJson = React.useMemo(
+    () => ({
+      ...areaCentersGeoJson,
+      features: areaCentersGeoJson.features.filter((feature) => visibleTeamIds.includes(feature.properties.team)),
+    }),
+    [areaCentersGeoJson, visibleTeamIds]
+  );
+
+  const visibleTeamCentersGeoJson = React.useMemo(
+    () => ({
+      ...teamCentersGeoJson,
+      features: teamCentersGeoJson.features.filter((feature) => visibleTeamIds.includes(feature.properties.team)),
+    }),
+    [teamCentersGeoJson, visibleTeamIds]
+  );
+
+  const searchResults = React.useMemo(() => {
+    const keyword = searchTerm.trim().toLowerCase();
+    if (!keyword) return [];
+
+    const areaResults = areaCentersGeoJson.features
+      .filter((feature) => String(feature.properties.ten_xa).toLowerCase().includes(keyword))
+      .map((feature) => {
+        const team = TEAMS.find((teamItem) => teamItem.id === feature.properties.team);
+        return {
+          key: `area:${feature.properties.ten_xa}`,
+          title: String(feature.properties.ten_xa),
+          subtitle: team ? `Phường/xã · ${team.name}` : "Phường/xã",
+          color: team?.color,
+        };
+      });
+
+    const routeResults = routeItems
+      .filter((item) => item.id.toLowerCase().includes(keyword))
+      .map((item) => {
+        const category = ROUTE_CATEGORIES.find((categoryItem) => categoryItem.id === getRouteCategory(item.id));
+        return {
+          key: `route:${item.id}`,
+          title: item.id,
+          subtitle: category?.label,
+          color: ROUTE_COLORS[item.id] || category?.color,
+        };
+      });
+
+    return [...areaResults, ...routeResults].slice(0, 20);
+  }, [searchTerm, areaCentersGeoJson, routeItems]);
+
+  const selectSearchResult = (key: string) => {
+    const [kind, ...rest] = key.split(":");
+    const name = rest.join(":");
+
+    if (kind === "area") {
+      const feature = areaCentersGeoJson.features.find((featureItem) => featureItem.properties.ten_xa === name);
+      if (!feature) return;
+      const team = TEAMS.find((teamItem) => teamItem.id === feature.properties.team);
+      if (team && !visibleTeamIds.includes(team.id)) setVisibleTeamIds((previous) => [...previous, team.id]);
+      const [longitude, latitude] = feature.geometry.coordinates as [number, number];
+      setSelectedFeature({ type: "area", feature, longitude, latitude, color: team?.color });
+      mapRef.current?.flyTo({ center: [longitude, latitude], zoom: 13, duration: 1000 });
+      return;
+    }
+
+    const route = routeItems.find((item) => item.id === name);
+    const bounds = getGeoJsonBounds(route?.rawJson);
+    if (!route || !bounds) return;
+    const category = getRouteCategory(route.id);
+    if (!visibleRouteCategories.includes(category)) setVisibleRouteCategories((previous) => [...previous, category]);
+    mapRef.current?.fitBounds(bounds, { padding: 80, duration: 1000 });
+  };
+
+  const sidebar = (
+    <>
+      <BasemapSection />
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={LandmarkIcon} title="Địa giới hành chính">
+        <Checkbox
+          checked={showCityBoundary}
+          onChange={(event) => useMapSidebarStore.setState({ showCityBoundary: event.target.checked })}
+        >
+          Thành phố
+        </Checkbox>
+      </SidebarSection>
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={UsersIcon} title="Địa bàn quản lý">
+        <Checkbox.Group<string> className="flex flex-col gap-2" value={visibleTeamIds} onChange={setVisibleTeamIds}>
+          {TEAMS.map((team) => (
+            <Checkbox key={team.id} value={team.id}>
+              <LayerLabel shape="square" color={team.color} label={team.name} />
+            </Checkbox>
+          ))}
+        </Checkbox.Group>
+      </SidebarSection>
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={RouteIcon} title="Tuyến đường">
+        <Checkbox.Group<string>
+          className="flex flex-col gap-2"
+          value={visibleRouteCategories}
+          onChange={setVisibleRouteCategories}
+        >
+          {ROUTE_CATEGORIES.filter((category) => routeCategoryCounts[category.id]).map((category) => (
+            <Checkbox key={category.id} value={category.id}>
+              <LayerLabel
+                shape="line"
+                color={category.color}
+                label={category.label}
+              />
+            </Checkbox>
+          ))}
+        </Checkbox.Group>
+      </SidebarSection>
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={SearchIcon} title="Tìm kiếm">
+        <Input.Search
+          allowClear
+          placeholder="Tên phường/xã, tuyến đường..."
+          onSearch={(value) => setSearchTerm(value.trim())}
+          onChange={(event) => {
+            if (!event.target.value) setSearchTerm("");
+          }}
+        />
+        {searchTerm && <SidebarSearchResults items={searchResults} onSelect={selectSearchResult} />}
+      </SidebarSection>
+    </>
+  );
 
   const activePopupInfo = selectedFeature;
   const activeProperties = activePopupInfo?.feature?.properties;
@@ -378,8 +587,7 @@ export const RoadPage: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full h-[calc(100vh-64px)] flex overflow-hidden">
-      <div className="flex-1 w-full h-full relative">
+    <MapSidebarLayout sidebar={sidebar}>
         {(areaQuery.isLoading || routeQuery.isLoading) && (
           <div className="absolute inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50">
             <Spin
@@ -396,16 +604,17 @@ export const RoadPage: React.FC = () => {
           }}
           minZoom={1}
           maxZoom={16}
-          styles={{
-            light: SATELLITE_MAP_STYLE as any,
-            dark: SATELLITE_MAP_STYLE as any,
-          }}
+          styles={getBasemapStyles(basemap)}
         >
           <MapControls position="top-right" showFullscreen showExport showLocate />
           <MapFullscreenTitle />
 
+          {showCityBoundary && haiphongBoundary && (
+            <MapGeoJSON id="haiphong-boundary" data={haiphongBoundary} fillPaint={false} linePaint={getCityBoundaryPaint(basemap)} />
+          )}
+
           {/* Area polygon layers */}
-          {areaItems.map((item: IAreaItem) => {
+          {visibleAreaItems.map((item: IAreaItem) => {
             if (!item.rawJson) return null;
 
             const team = TEAMS.find((teamItem) => teamItem.id === AREA_TEAM_MAP[item.id]);
@@ -448,7 +657,7 @@ export const RoadPage: React.FC = () => {
           })}
 
           {/* Route line layers */}
-          {routeItems.map((item: IRouteItem) => {
+          {visibleRouteItems.map((item: IRouteItem) => {
             if (!item.rawJson) return null;
 
             const isQL = item.id.trim().toUpperCase().startsWith("QL");
@@ -522,10 +731,10 @@ export const RoadPage: React.FC = () => {
           })}
 
           {/* Area center star & label layer (single center point per area) */}
-          {areaCentersGeoJson.features.length > 0 && (
+          {visibleAreaCentersGeoJson.features.length > 0 && (
             <MapGeoJSON
               id="area-label-centers"
-              data={areaCentersGeoJson}
+              data={visibleAreaCentersGeoJson}
               fillPaint={false}
               linePaint={false}
               labelProperty="ten_xa"
@@ -579,10 +788,10 @@ export const RoadPage: React.FC = () => {
           )}
 
           {/* Team name labels at team center */}
-          {teamCentersGeoJson.features.length > 0 && (
+          {visibleTeamCentersGeoJson.features.length > 0 && (
             <MapGeoJSON
               id="team-label-centers"
-              data={teamCentersGeoJson}
+              data={visibleTeamCentersGeoJson}
               fillPaint={false}
               linePaint={false}
               labelProperty="label"
@@ -753,7 +962,7 @@ export const RoadPage: React.FC = () => {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              {TEAMS.map((team) => (
+              {visibleTeams.map((team) => (
                 <div key={team.id} className="flex items-center gap-2">
                   <span
                     className="w-3 h-3 rounded-xs border border-white/30 shrink-0 shadow-xs"
@@ -798,7 +1007,6 @@ export const RoadPage: React.FC = () => {
             />
           )}
         </FloatButton.Group>
-      </div>
-    </div>
+    </MapSidebarLayout>
   );
 };
