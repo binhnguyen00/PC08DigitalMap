@@ -1,5 +1,5 @@
-import { Badge, Checkbox, Divider, Input, Segmented, Spin, Typography } from "antd";
-import { CctvIcon, ClipboardListIcon, LandmarkIcon, SearchIcon } from "@animateicons/react/lucide";
+import { App, Badge, Button, Checkbox, Divider, Input, Segmented, Spin, Typography } from "antd";
+import { CctvIcon, ClipboardListIcon, FileSpreadsheetIcon, LandmarkIcon, SearchIcon } from "@animateicons/react/lucide";
 import React from "react";
 
 import {
@@ -30,6 +30,7 @@ import {
   IHeadquarter,
   MAP_OBJECT_GROUPS,
 } from "@/libs/data";
+import { exportCamerasToExcel } from "@/libs/cameraExport";
 import { useMapSidebarStore } from "@/stores/mapSidebar";
 
 import {
@@ -334,6 +335,8 @@ function CameraMapLayers({
 export function CameraMapPage() {
   const mapRef = React.useRef<MapRef>(null);
   const { basemap, showCityBoundary } = useMapSidebarStore();
+  const { message } = App.useApp();
+  const [isExporting, setIsExporting] = React.useState(false);
   const [data, setData] = React.useState<any>(null);
   const [haiphongBoundary, setHaiphongBoundary] = React.useState<any>(null);
   const [searchVal, setSearchVal] = React.useState("");
@@ -436,6 +439,17 @@ export function CameraMapPage() {
       });
     }
   }, []);
+
+  const handleExportExcel = () => {
+    setIsExporting(true);
+    exportCamerasToExcel(filteredGeojson?.features ?? [])
+      .then((count) => message.success(`Đã xuất ${count} camera`))
+      .catch((error) => {
+        console.error("Failed to export cameras", error);
+        message.error("Xuất danh sách camera thất bại");
+      })
+      .finally(() => setIsExporting(false));
+  };
 
   const handleRefetch = React.useCallback(() => {
     setIsFetching(true);
@@ -676,8 +690,22 @@ export function CameraMapPage() {
     </>
   );
 
+  const sidebarFooter = (
+    <Button
+      block
+      color="green"
+      variant="solid"
+      icon={<FileSpreadsheetIcon size={16} />}
+      loading={isExporting}
+      disabled={!filteredGeojson?.features?.length}
+      onClick={handleExportExcel}
+    >
+      Xuất danh sách camera (.xlsx)
+    </Button>
+  );
+
   return (
-    <MapSidebarLayout sidebar={sidebar}>
+    <MapSidebarLayout sidebar={sidebar} footer={sidebarFooter}>
         {(!data || isFetching) && (
           <div className="absolute inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50">
             <Spin

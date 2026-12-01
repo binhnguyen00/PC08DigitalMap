@@ -108,7 +108,11 @@ export const BasemapSection = () => {
 };
 
 /** Sidebar bên trái kéo giãn được trên màn hình lớn, chuyển thành Drawer trên màn hình nhỏ. */
-export const MapSidebarLayout = ({ sidebar, children }: React.PropsWithChildren<{ sidebar: React.ReactNode }>) => {
+export const MapSidebarLayout = ({
+  sidebar,
+  footer,
+  children,
+}: React.PropsWithChildren<{ sidebar: React.ReactNode; footer?: React.ReactNode }>) => {
   const screens = Grid.useBreakpoint();
   const isCompact = screens.lg === false;
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
@@ -122,8 +126,9 @@ export const MapSidebarLayout = ({ sidebar, children }: React.PropsWithChildren<
         className="w-full h-[calc(100vh-64px)]"
         onResizeEnd={(sizes) => useMapSidebarStore.setState({ width: sizes[0] })}
       >
-        <Splitter.Panel defaultSize={sidebarWidth} min={240} max={600} className="bg-white">
-          {sidebarContent}
+        <Splitter.Panel defaultSize={sidebarWidth} min={240} max={600} className="flex flex-col overflow-hidden! bg-white">
+          <div className="flex-1 min-h-0 overflow-y-auto">{sidebarContent}</div>
+          {footer && <div className="shrink-0 border-t border-slate-200 p-4">{footer}</div>}
         </Splitter.Panel>
 
         <Splitter.Panel className="relative overflow-hidden">{children}</Splitter.Panel>
@@ -147,6 +152,7 @@ export const MapSidebarLayout = ({ sidebar, children }: React.PropsWithChildren<
         onClose={() => setIsDrawerOpen(false)}
         getContainer={false}
         styles={{ body: { padding: 0 } }}
+        footer={footer}
       >
         {sidebarContent}
       </Drawer>
