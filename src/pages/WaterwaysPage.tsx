@@ -1,5 +1,4 @@
 import {
-  Badge,
   Button,
   Card,
   Checkbox,
@@ -685,20 +684,7 @@ export function WaterwaysPage() {
                       <span className="w-3 h-3 rounded-full border border-white/40 shrink-0 shadow-sm" style={{ backgroundColor: item.color }} />
                       <span className="text-[11px] font-medium truncate text-slate-100">{item.label}</span>
                     </div>
-                    <Badge
-                      count={item.count}
-                      overflowCount={99999}
-                      style={{
-                        backgroundColor: "rgba(255,255,255,0.15)",
-                        color: "#f1f5f9",
-                        boxShadow: "none",
-                        border: "1px solid rgba(255,255,255,0.1)",
-                        fontSize: "10px",
-                        height: "18px",
-                        lineHeight: "16px",
-                        minWidth: "24px",
-                      }}
-                    />
+                    <span className="text-[11px] font-medium tabular-nums shrink-0 text-slate-300">{item.count}</span>
                   </div>
                 ))}
 
@@ -711,21 +697,7 @@ export function WaterwaysPage() {
                       Tổng số
                     </Typography.Text>
                   </Flex>
-                  <Badge
-                    count={filteredGeojson?.features?.length || 0}
-                    overflowCount={99999}
-                    style={{
-                      backgroundColor: "rgba(255, 255, 255, 0.25)",
-                      color: "#ffffff",
-                      boxShadow: "none",
-                      border: "1px solid rgba(255, 255, 255, 0.15)",
-                      fontSize: "10px",
-                      fontWeight: "bold",
-                      height: "18px",
-                      lineHeight: "16px",
-                      minWidth: "24px",
-                    }}
-                  />
+                  <span className="text-[11px] font-bold tabular-nums shrink-0 text-white">{filteredGeojson?.features?.length || 0}</span>
                 </Flex>
               </Flex>
             )}

@@ -50,16 +50,6 @@ const TYPE_COLORS: Record<string, string> = {
 
 const DEFAULT_COLOR = "#f59e0b";
 
-const LEGEND_BADGE_STYLE: React.CSSProperties = {
-  backgroundColor: "rgba(255,255,255,0.15)",
-  color: "#f1f5f9",
-  boxShadow: "none",
-  border: "1px solid rgba(255,255,255,0.1)",
-  fontSize: "10px",
-  height: "18px",
-  lineHeight: "16px",
-  minWidth: "24px",
-};
 // Camera nằm trong bán kính này quanh tuyến đường thì được coi là camera của tuyến.
 const ROUTE_BUFFER_METERS = 200;
 const METERS_PER_DEGREE = 111320;
@@ -1072,7 +1062,7 @@ export function CameraMapPage() {
                       />
                       <span className="text-[11px] font-medium truncate text-slate-100">{type}</span>
                     </div>
-                    <Badge count={count} overflowCount={99999} style={LEGEND_BADGE_STYLE} />
+                    <span className="text-[11px] font-medium tabular-nums shrink-0 text-slate-300">{count}</span>
                   </div>
                 ))}
 
@@ -1084,7 +1074,7 @@ export function CameraMapPage() {
                       </svg>
                       <span className="text-[11px] font-medium truncate text-slate-100">{headquarterLabel}</span>
                     </div>
-                    <Badge count={visibleHeadquarters.length} showZero overflowCount={99999} style={LEGEND_BADGE_STYLE} />
+                    <span className="text-[11px] font-medium tabular-nums shrink-0 text-slate-300">{visibleHeadquarters.length}</span>
                   </div>
                 )}
 
@@ -1097,12 +1087,7 @@ export function CameraMapPage() {
                       />
                       <span className="text-[11px] font-medium truncate text-slate-100">{group.label}</span>
                     </div>
-                    <Badge
-                      count={groupGeojsonCache[group.id] ? groupObjectCounts[group.id] || 0 : "…"}
-                      showZero
-                      overflowCount={99999}
-                      style={LEGEND_BADGE_STYLE}
-                    />
+                    <span className="text-[11px] font-medium tabular-nums shrink-0 text-slate-300">{groupGeojsonCache[group.id] ? groupObjectCounts[group.id] || 0 : "…"}</span>
                   </div>
                 ))}
 
@@ -1111,12 +1096,7 @@ export function CameraMapPage() {
                     <div className="w-3 h-3 rounded-full border border-white/40 shrink-0 shadow-sm bg-white/25" />
                     <span className="text-[11px] font-bold text-slate-100 truncate">Tổng số</span>
                   </div>
-                  <Badge
-                    count={filteredGeojson?.features?.length || 0}
-                    showZero
-                    overflowCount={99999}
-                    style={{ ...LEGEND_BADGE_STYLE, backgroundColor: "rgba(255, 255, 255, 0.25)", fontWeight: "bold" }}
-                  />
+                  <span className="text-[11px] font-bold tabular-nums shrink-0 text-white">{filteredGeojson?.features?.length || 0}</span>
                 </div>
               </div>
             )}
