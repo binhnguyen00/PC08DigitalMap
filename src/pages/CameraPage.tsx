@@ -21,7 +21,9 @@ import {
   SidebarSection,
 } from "@/components/MapSidebar";
 import {
+  CAMERA_SURVEY_DOT2_FILE,
   fetchCamerasGeoJson,
+  fetchCameraSurveyDot2File,
   fetchHaiphongGeoJson,
   fetchHeadquarters,
   fetchObjectGroupGeoJson,
@@ -30,7 +32,7 @@ import {
   IHeadquarter,
   MAP_OBJECT_GROUPS,
 } from "@/libs/data";
-import { exportCamerasToExcel } from "@/libs/cameraExport";
+import { exportCamerasToExcel, saveBlob } from "@/libs/cameraExport";
 import { useMapSidebarStore } from "@/stores/mapSidebar";
 
 import {
@@ -440,10 +442,17 @@ export function CameraMapPage() {
     }
   }, []);
 
+  // Đợt 2: gửi nguyên file danh sách gốc. Đợt 3: xuất camera đang hiển thị kèm phường/xã và tuyến đường.
   const handleExportExcel = () => {
     setIsExporting(true);
-    exportCamerasToExcel(filteredGeojson?.features ?? [])
-      .then((count) => message.success(`Đã xuất ${count} camera`))
+    const exportPromise = isDot3
+      ? exportCamerasToExcel(filteredGeojson?.features ?? []).then((count) => `Đã xuất ${count} camera`)
+      : fetchCameraSurveyDot2File().then((blob) => {
+          saveBlob(blob, CAMERA_SURVEY_DOT2_FILE);
+          return `Đã tải ${CAMERA_SURVEY_DOT2_FILE}`;
+        });
+    exportPromise
+      .then((successMessage) => message.success(successMessage))
       .catch((error) => {
         console.error("Failed to export cameras", error);
         message.error("Xuất danh sách camera thất bại");
@@ -606,9 +615,6 @@ export function CameraMapPage() {
         />
         {isDot3 && (
           <>
-            <Typography.Text type="secondary" className="text-xs">
-              Camera nằm trong phường/xã hoặc cách tuyến đường được chọn tối đa {ROUTE_BUFFER_METERS}m
-            </Typography.Text>
             <Checkbox.Group<string> className="flex flex-col gap-2" value={checkedGroupIds} onChange={setCheckedGroupIds}>
               {MAP_OBJECT_GROUPS.map((group) => (
                 <Checkbox key={group.id} value={group.id}>
@@ -697,7 +703,7 @@ export function CameraMapPage() {
       variant="solid"
       icon={<FileSpreadsheetIcon size={16} />}
       loading={isExporting}
-      disabled={!filteredGeojson?.features?.length}
+      disabled={isDot3 && !filteredGeojson?.features?.length}
       onClick={handleExportExcel}
     >
       Xuất danh sách camera (.xlsx)

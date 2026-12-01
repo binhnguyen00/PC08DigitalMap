@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Upload toàn bộ file .json/.geojson trong data/ (bỏ qua thư mục bak/) lên R2 bucket pc08-digital-data.
+# Upload toàn bộ file .json/.geojson trong data/ (bỏ qua thư mục bak/) và file DS. camera.xlsx lên R2 bucket pc08-digital-data.
 # Yêu cầu: đã `npx wrangler login`, hoặc đặt CLOUDFLARE_API_TOKEN (quyền R2 Edit).
 set -euo pipefail
 
@@ -20,5 +20,12 @@ while IFS= read -r -d '' f; do
     --content-type "application/json; charset=utf-8" --remote </dev/null
   count=$((count + 1))
 done < <(find data -type d -name bak -prune -o -type f \( -name "*.geojson" -o -name "*.json" \) -print0)
+
+# File danh sách camera khảo sát đợt 2: người dùng tải nguyên bản từ trang Camera.
+CAMERA_DOT2_FILE="data/Camera/DS. camera.xlsx"
+echo "→ ${CAMERA_DOT2_FILE#data/}"
+npx --yes wrangler r2 object put "$BUCKET/${CAMERA_DOT2_FILE#data/}" --file "$CAMERA_DOT2_FILE" \
+  --content-type "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" --remote </dev/null
+count=$((count + 1))
 
 echo "✓ Đã upload $count file."

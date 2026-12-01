@@ -31,6 +31,15 @@ function distanceToSegmentMeters([x, y]: Position, [x1, y1]: Position, [x2, y2]:
   return Math.hypot(ax + t * dx, ay + t * dy);
 }
 
+export function saveBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 /** Xuất danh sách camera kèm phường/xã chứa camera và tuyến đường trong bán kính ROUTE_BUFFER_METERS. */
 export async function exportCamerasToExcel(cameras: GeoJSON.Feature[]) {
   const [XLSX, wardCollection, routeCollection] = await Promise.all([
@@ -112,7 +121,7 @@ export async function exportCamerasToExcel(cameras: GeoJSON.Feature[]) {
       "Đội CSGT phụ trách": ward?.team || "",
       "Tuyến đường": nearbyRoutes[0]?.[0] || "",
       "Khoảng cách tới tuyến (m)": nearbyRoutes[0] ? Math.round(nearbyRoutes[0][1]) : "",
-      [`Các tuyến trong ${ROUTE_BUFFER_METERS}m`]: nearbyRoutes.map(([routeName]) => routeName).join(", "),
+      "Các tuyến đường": nearbyRoutes.map(([routeName]) => routeName).join(", "),
       "Hướng camera": properties.direction || "",
       "Cáp quang/ mạng": properties.network || "",
       "Điện/ Tủ điện": properties.power || "",

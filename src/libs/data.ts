@@ -113,6 +113,18 @@ export function fetchCamerasGeoJson(): Promise<any> {
   return fetchData("Camera/cameras.geojson", "GeoJSON cameras");
 }
 
+export const CAMERA_SURVEY_DOT2_FILE = "DS. camera.xlsx";
+
+/** File danh sách camera khảo sát đợt 2, gửi nguyên bản cho người dùng. */
+export async function fetchCameraSurveyDot2File(): Promise<Blob> {
+  const url = dataUrl(`Camera/${CAMERA_SURVEY_DOT2_FILE}`);
+  const res = await fetch(url, { cache: "no-cache" });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch ${CAMERA_SURVEY_DOT2_FILE} (${res.status} ${url})`);
+  }
+  return res.blob();
+}
+
 export function fetchBenBaiGeoJson(): Promise<any> {
   return fetchData("BenBai/benbai.geojson", "GeoJSON bến bãi");
 }
