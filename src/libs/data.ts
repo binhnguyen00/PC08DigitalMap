@@ -109,10 +109,8 @@ export interface IMapObjectGroup {
 
 export const MAP_OBJECT_GROUPS: IMapObjectGroup[] = [
   { id: "phuongxa-loai1", label: "Phường/xã loại 1", folder: "PhuongXa", geometry: "area", color: "#6d28d9" },
-  // Các mục để sẵn, chưa có dữ liệu: thêm file .geojson vào thư mục tương ứng trong data/.
   { id: "duong-quoc-lo", label: "Đường quốc lộ", folder: "TuyenDuong", geometry: "line", color: "#dc2626", match: (name) => /^QL\d/i.test(name) },
-  { id: "duong-lien-tinh", label: "Đường liên tỉnh", folder: "DuongLienTinh", geometry: "line", color: "#0891b2" },
-  { id: "tat-ca", label: "Tất cả", folder: "TatCa", geometry: "line", color: "#64748b" },
+  { id: "duong-lien-tinh", label: "Đường liên tỉnh", folder: "TuyenDuong", geometry: "line", color: "#0891b2", match: (name) => /^ĐT\d/i.test(name.normalize("NFC")) },
 ];
 
 /** Tải toàn bộ file của một nhóm đối tượng và gộp thành một FeatureCollection. */

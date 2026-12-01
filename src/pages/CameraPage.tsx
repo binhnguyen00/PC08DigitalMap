@@ -1,4 +1,4 @@
-import { Badge, ConfigProvider, Input, Select, Spin, Switch, Typography } from "antd";
+import { Badge, Checkbox, ConfigProvider, Input, Select, Spin, Switch, Typography } from "antd";
 import React from "react";
 
 import {
@@ -177,7 +177,8 @@ function buildLabelPoints(geojson: GeoJSON.FeatureCollection): GeoJSON.FeatureCo
   return { type: "FeatureCollection", features };
 }
 
-const ALL_GROUP_ID = "all";
+type SurveyMode = "dot2" | "dot3";
+const DEFAULT_DOT3_GROUP_IDS = MAP_OBJECT_GROUPS.map((group) => group.id);
 
 /** Trụ sở công an của từng phường/xã, lấy từ trường tru_so_cong_an ("vĩ độ, kinh độ"). */
 function buildPoliceHeadquarters(geojson: GeoJSON.FeatureCollection): IHeadquarter[] {
@@ -322,11 +323,12 @@ export function CameraMapPage() {
   const [selectedHQ, setSelectedHQ] = React.useState<IHeadquarter | null>(null);
   const [headquarters, setHeadquarters] = React.useState<IHeadquarter[]>([]);
   const [hiddenTypes, setHiddenTypes] = React.useState<Set<string>>(new Set());
-  const [selectedGroupId, setSelectedGroupId] = React.useState<string>(ALL_GROUP_ID);
+  const [surveyMode, setSurveyMode] = React.useState<SurveyMode>("dot2");
+  // "Khảo sát đợt 3": các nhóm được tích chọn, kết quả camera là hợp của các nhóm.
+  const [checkedGroupIds, setCheckedGroupIds] = React.useState<string[]>(DEFAULT_DOT3_GROUP_IDS);
   // Công tắc "Phường/xã loại 1" trong chú giải: chỉ vẽ địa giới, không lọc camera.
   const [showBoundary, setShowBoundary] = React.useState(false);
   const [groupGeojsonCache, setGroupGeojsonCache] = React.useState<Record<string, GeoJSON.FeatureCollection>>({});
-  const [isLoadingGroup, setIsLoadingGroup] = React.useState(false);
   const [isLegendOpen, setIsLegendOpen] = React.useState(true);
 
   React.useEffect(() => {
@@ -355,66 +357,54 @@ export function CameraMapPage() {
       });
   }, []);
 
-  const selectedGroup = React.useMemo(
-    () => MAP_OBJECT_GROUPS.find((group) => group.id === selectedGroupId) ?? null,
-    [selectedGroupId]
-  );
-  const selectedGroupGeojson = selectedGroup ? groupGeojsonCache[selectedGroup.id] ?? null : null;
-  // Nhóm có địa giới để vẽ: nhóm đang chọn, hoặc (ở chế độ "Khảo sát đợt 2") nhóm vùng đầu tiên.
-  const boundaryGroup = selectedGroup ?? MAP_OBJECT_GROUPS.find((group) => group.geometry === "area") ?? null;
-  const boundaryGeojson = boundaryGroup ? groupGeojsonCache[boundaryGroup.id] ?? null : null;
-  const groupToLoad = selectedGroup ?? (showBoundary ? boundaryGroup : null);
-  // Chỉ zoom tới nhóm khi người dùng chủ động chọn (không zoom ở lần tải đầu).
-  const fitOnLoadRef = React.useRef(false);
+  const isDot3 = surveyMode === "dot3";
+  // Nhóm vùng dùng cho công tắc địa giới ở "Khảo sát đợt 2" (chỉ vẽ, không lọc camera).
+  const boundaryGroup = MAP_OBJECT_GROUPS.find((group) => group.geometry === "area") ?? null;
+  const activeGroups = React.useMemo(() => {
+    if (isDot3) return MAP_OBJECT_GROUPS.filter((group) => checkedGroupIds.includes(group.id));
+    return showBoundary && boundaryGroup ? [boundaryGroup] : [];
+  }, [isDot3, checkedGroupIds, showBoundary, boundaryGroup]);
+  const missingGroups = activeGroups.filter((group) => !groupGeojsonCache[group.id]);
+  const isLoadingGroup = missingGroups.length > 0;
 
   React.useEffect(() => {
-    if (!groupToLoad || groupGeojsonCache[groupToLoad.id]) return;
+    if (missingGroups.length === 0) return;
 
     let cancelled = false;
-    setIsLoadingGroup(true);
-    fetchObjectGroupGeoJson(groupToLoad)
-      .then((res) => {
-        if (cancelled) return;
-        setGroupGeojsonCache((previous) => ({ ...previous, [groupToLoad.id]: res }));
-        const bounds = fitOnLoadRef.current ? getGeoJSONBounds(res) : null;
-        fitOnLoadRef.current = false;
-        if (bounds && mapRef.current) {
-          mapRef.current.fitBounds(bounds, { padding: 60, duration: 1000 });
-        }
-      })
-      .catch((err) => {
-        console.error(`Failed to load object group ${groupToLoad.label}`, err);
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoadingGroup(false);
-      });
+    Promise.all(
+      missingGroups.map((group) =>
+        fetchObjectGroupGeoJson(group)
+          .then((res) => [group.id, res] as const)
+          .catch((err) => {
+            console.error(`Failed to load object group ${group.label}`, err);
+            return [group.id, { type: "FeatureCollection", features: [] } as GeoJSON.FeatureCollection] as const;
+          })
+      )
+    ).then((entries) => {
+      if (cancelled) return;
+      setGroupGeojsonCache((previous) => ({ ...previous, ...Object.fromEntries(entries) }));
+    });
     return () => {
       cancelled = true;
     };
-  }, [groupToLoad, groupGeojsonCache]);
+  }, [missingGroups.map((group) => group.id).join("|")]);
 
-  // "Khảo sát đợt 2": trụ sở chung. Nhóm phường/xã: trụ sở công an của từng phường/xã trong nhóm.
+  const loadedActiveGroups = activeGroups.filter((group) => groupGeojsonCache[group.id]);
+  const checkedAreaGroup = isDot3
+    ? loadedActiveGroups.find((group) => group.geometry === "area")
+    : undefined;
+
+  // "Khảo sát đợt 2": trụ sở chung. "Khảo sát đợt 3": trụ sở công an của phường/xã loại 1 (nếu được tích).
   const visibleHeadquarters = React.useMemo(() => {
-    if (!selectedGroup) return headquarters;
-    if (selectedGroup.geometry !== "area" || !selectedGroupGeojson) return [];
-    return buildPoliceHeadquarters(selectedGroupGeojson);
-  }, [selectedGroup, selectedGroupGeojson, headquarters]);
+    if (!isDot3) return headquarters;
+    if (!checkedAreaGroup) return [];
+    return buildPoliceHeadquarters(groupGeojsonCache[checkedAreaGroup.id]);
+  }, [isDot3, checkedAreaGroup, groupGeojsonCache, headquarters]);
 
-  const handleGroupChange = React.useCallback(
-    (groupId: string) => {
-      setSelectedGroupId(groupId);
-      setSelectedHQ(null);
-      const isGroup = groupId !== ALL_GROUP_ID;
-      const cached = isGroup ? groupGeojsonCache[groupId] : null;
-      fitOnLoadRef.current = Boolean(isGroup && !cached);
-      if (isGroup) setShowBoundary(true);
-      const bounds = cached ? getGeoJSONBounds(cached) : null;
-      if (bounds && mapRef.current) {
-        mapRef.current.fitBounds(bounds, { padding: 60, duration: 1000 });
-      }
-    },
-    [groupGeojsonCache]
-  );
+  const handleSurveyModeChange = React.useCallback((mode: SurveyMode) => {
+    setSurveyMode(mode);
+    setSelectedHQ(null);
+  }, []);
 
   const handleCameraSelect = React.useCallback((camera: any) => {
     setSelectedCamera(camera);
@@ -441,25 +431,37 @@ export function CameraMapPage() {
       });
   }, []);
 
-  const groupPolygonIndex = React.useMemo(
-    () => (selectedGroup?.geometry === "area" && selectedGroupGeojson ? buildPolygonIndex(selectedGroupGeojson) : null),
-    [selectedGroup, selectedGroupGeojson]
-  );
+  const groupPolygonIndex = React.useMemo(() => {
+    if (!isDot3) return null;
+    const index = loadedActiveGroups
+      .filter((group) => group.geometry === "area")
+      .flatMap((group) => buildPolygonIndex(groupGeojsonCache[group.id]));
+    return index.length > 0 ? index : null;
+  }, [isDot3, loadedActiveGroups.map((group) => group.id).join("|"), groupGeojsonCache]);
+
+  const groupRouteSegments = React.useMemo(() => {
+    if (!isDot3) return null;
+    const segments = loadedActiveGroups
+      .filter((group) => group.geometry === "line")
+      .flatMap((group) => buildRouteSegments(groupGeojsonCache[group.id]));
+    return segments.length > 0 ? segments : null;
+  }, [isDot3, loadedActiveGroups.map((group) => group.id).join("|"), groupGeojsonCache]);
 
   // Mỗi file là một tuyến đường / một phường-xã → đếm theo số file, không theo số đoạn.
-  const boundaryObjectCount = React.useMemo(
-    () => new Set((boundaryGeojson?.features ?? []).map((feature) => feature.properties?.sourceFile)).size,
-    [boundaryGeojson]
-  );
-
-  const groupRouteSegments = React.useMemo(
-    () => (selectedGroup?.geometry === "line" && selectedGroupGeojson ? buildRouteSegments(selectedGroupGeojson) : null),
-    [selectedGroup, selectedGroupGeojson]
-  );
+  const groupObjectCounts = React.useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const [groupId, geojson] of Object.entries(groupGeojsonCache)) {
+      counts[groupId] = new Set(geojson.features.map((feature) => feature.properties?.sourceFile)).size;
+    }
+    return counts;
+  }, [groupGeojsonCache]);
 
   const groupLabelPoints = React.useMemo(
-    () => (showBoundary && boundaryGroup?.geometry === "area" && boundaryGeojson ? buildLabelPoints(boundaryGeojson) : null),
-    [showBoundary, boundaryGroup, boundaryGeojson]
+    () =>
+      loadedActiveGroups
+        .filter((group) => group.geometry === "area")
+        .map((group) => ({ group, points: buildLabelPoints(groupGeojsonCache[group.id]) })),
+    [loadedActiveGroups.map((group) => group.id).join("|"), groupGeojsonCache]
   );
 
   // Lớp đối tượng tải về sau camera sẽ nằm đè lên → luôn đưa lớp camera lên trên cùng.
@@ -469,24 +471,22 @@ export function CameraMapPage() {
       if (map?.getLayer("cameras-layer")) map.moveLayer("cameras-layer");
     });
     return () => cancelAnimationFrame(frame);
-  }, [data, boundaryGeojson, showBoundary, groupLabelPoints]);
+  }, [data, groupGeojsonCache, activeGroups, groupLabelPoints]);
 
-  // "Khảo sát đợt 2": mọi camera. Nhóm dạng vùng: chỉ camera nằm trong địa giới của nhóm.
+  // "Khảo sát đợt 2": mọi camera.
+  // "Khảo sát đợt 3": camera trong phường/xã được tích HOẶC cách tuyến đường được tích ≤ ROUTE_BUFFER_METERS.
   const areaFilteredFeatures = React.useMemo(() => {
     const features = data?.features ?? [];
-    if (!selectedGroup) return features;
-    if (groupRouteSegments) {
-      return features.filter((feature: any) => {
-        const coordinates = feature.geometry?.coordinates;
-        return Array.isArray(coordinates) && isPointNearRoute(coordinates as [number, number], groupRouteSegments, ROUTE_BUFFER_METERS);
-      });
-    }
-    if (!groupPolygonIndex) return [];
+    if (!isDot3) return features;
+    if (!groupPolygonIndex && !groupRouteSegments) return [];
     return features.filter((feature: any) => {
       const coordinates = feature.geometry?.coordinates;
-      return Array.isArray(coordinates) && isPointInPolygonIndex(coordinates as [number, number], groupPolygonIndex);
+      if (!Array.isArray(coordinates)) return false;
+      const point = coordinates as [number, number];
+      if (groupPolygonIndex && isPointInPolygonIndex(point, groupPolygonIndex)) return true;
+      return Boolean(groupRouteSegments && isPointNearRoute(point, groupRouteSegments, ROUTE_BUFFER_METERS));
     });
-  }, [data, selectedGroup, groupPolygonIndex, groupRouteSegments]);
+  }, [data, isDot3, groupPolygonIndex, groupRouteSegments]);
 
   const filteredGeojson = React.useMemo(() => {
     if (!data) return null;
@@ -591,11 +591,11 @@ export function CameraMapPage() {
             />
           )}
 
-          {showBoundary && boundaryGroup && boundaryGeojson && (
+          {loadedActiveGroups.map((boundaryGroup) => (
             <MapGeoJSON
               key={boundaryGroup.id}
               id={`object-group-${boundaryGroup.id}`}
-              data={boundaryGeojson}
+              data={groupGeojsonCache[boundaryGroup.id]}
               promoteId={boundaryGroup.geometry === "area" ? "ma_xa" : undefined}
               interactive={boundaryGroup.geometry === "area"}
               fillPaint={
@@ -643,13 +643,13 @@ export function CameraMapPage() {
                   }
                 : {})}
             />
-          )}
+          ))}
 
-          {boundaryGroup && groupLabelPoints && (
+          {groupLabelPoints.map(({ group, points }) => (
             <MapGeoJSON
-              key={`${boundaryGroup.id}-labels`}
-              id={`object-group-${boundaryGroup.id}-labels`}
-              data={groupLabelPoints}
+              key={`${group.id}-labels`}
+              id={`object-group-${group.id}-labels`}
+              data={points}
               fillPaint={false}
               linePaint={false}
               labelProperty="label"
@@ -664,7 +664,7 @@ export function CameraMapPage() {
                 "text-halo-width": 2,
               }}
             />
-          )}
+          ))}
 
           <CameraMapLayers
             geojson={filteredGeojson}
@@ -687,7 +687,7 @@ export function CameraMapPage() {
                   <svg viewBox="0 0 24 24" className="w-6 h-6 transition-transform group-hover:scale-125">
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#78350f" strokeWidth="1.2" strokeLinejoin="round" />
                   </svg>
-                  {!selectedGroup && (
+                  {!isDot3 && (
                     <span
                       className="mt-0.5 text-[9px] font-bold text-white whitespace-nowrap max-w-20 truncate"
                       style={{ textShadow: "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000" }}
@@ -902,17 +902,39 @@ export function CameraMapPage() {
                   <div className="w-full bg-black/40! border border-white/10! hover:border-white/20! rounded-lg overflow-hidden flex items-center transition-colors">
                     <Select
                       variant="borderless"
-                      value={selectedGroupId}
-                      onChange={(val) => handleGroupChange(val || ALL_GROUP_ID)}
+                      value={surveyMode}
+                      onChange={(val) => handleSurveyModeChange(val)}
                       loading={isLoadingGroup}
                       className="w-full text-xs text-white! [&_.ant-select-selector]:rounded-lg! [&_.ant-select-selection-item]:text-white! [&_.ant-select-selection-placeholder]:text-slate-300! [&_.ant-select-arrow]:text-slate-300! [&_.ant-select-clear]:text-slate-300!"
                       popupClassName="[&_.ant-select-item]:text-slate-200! [&_.ant-select-item-option-selected]:bg-blue-600/40! [&_.ant-select-item-option-selected]:text-white! [&_.ant-select-item-option-active]:bg-white/10! [&_.ant-select-item-option-active]:text-white! bg-slate-900/95! backdrop-blur-md! border! border-white/15!"
                       options={[
-                        { value: ALL_GROUP_ID, label: "Khảo sát đợt 2" },
-                        ...MAP_OBJECT_GROUPS.map((group) => ({ value: group.id, label: group.label })),
+                        { value: "dot2", label: "Khảo sát đợt 2" },
+                        { value: "dot3", label: "Khảo sát đợt 3" },
                       ]}
                     />
                   </div>
+                  {isDot3 && (
+                    <Checkbox.Group
+                      value={checkedGroupIds}
+                      onChange={(values) => setCheckedGroupIds(values as string[])}
+                      className="flex flex-col gap-1.5 mt-1.5 px-1"
+                    >
+                      {MAP_OBJECT_GROUPS.map((group) => (
+                        <Checkbox key={group.id} value={group.id} className="text-xs! text-slate-100!">
+                          <span className="inline-flex items-center gap-1.5">
+                            <span
+                              className={cn("w-2.5 h-2.5 shrink-0", group.geometry === "area" ? "rounded-sm" : "rounded-full")}
+                              style={{ backgroundColor: group.color }}
+                            />
+                            {group.label}
+                            {group.geometry === "line" && (
+                              <span className="text-[10px] text-slate-400">(≤ {ROUTE_BUFFER_METERS}m)</span>
+                            )}
+                          </span>
+                        </Checkbox>
+                      ))}
+                    </Checkbox.Group>
+                  )}
                 </ConfigProvider>
               </div>
 
@@ -1036,13 +1058,13 @@ export function CameraMapPage() {
                 );
               })}
 
-              {(!selectedGroup || selectedGroup.geometry === "area") && (
+              {(!isDot3 || checkedAreaGroup) && (
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 truncate">
                     <svg viewBox="0 0 24 24" className="w-3 h-3 shrink-0" style={{ opacity: showHeadquarters ? 1 : 0.3 }}>
                       <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#f59e0b" strokeWidth="0.5" />
                     </svg>
-                    <span className={`text-[11px] font-medium truncate transition-opacity ${showHeadquarters ? "text-slate-100" : "text-slate-400"}`}>{selectedGroup ? "Trụ sở công an" : "Trụ sở"}</span>
+                    <span className={`text-[11px] font-medium truncate transition-opacity ${showHeadquarters ? "text-slate-100" : "text-slate-400"}`}>{isDot3 ? "Trụ sở công an" : "Trụ sở"}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Badge
@@ -1070,7 +1092,7 @@ export function CameraMapPage() {
                 </div>
               )}
 
-              {boundaryGroup && (
+              {!isDot3 && boundaryGroup && (
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 truncate">
                     <div
@@ -1086,7 +1108,7 @@ export function CameraMapPage() {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Badge
-                      count={boundaryObjectCount}
+                      count={groupObjectCounts[boundaryGroup.id] || 0}
                       overflowCount={99999}
                       showZero
                       style={{
@@ -1104,12 +1126,39 @@ export function CameraMapPage() {
                       size="small"
                       checked={showBoundary}
                       onChange={setShowBoundary}
-                      loading={showBoundary && !boundaryGeojson}
+                      loading={showBoundary && !groupGeojsonCache[boundaryGroup.id]}
                       style={{ backgroundColor: showBoundary ? boundaryGroup.color : undefined }}
                     />
                   </div>
                 </div>
               )}
+
+              {isDot3 && activeGroups.map((group) => (
+                <div key={group.id} className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 truncate">
+                    <div
+                      className={cn("w-3 h-3 shrink-0", group.geometry === "area" ? "rounded-sm border-2 border-dashed" : "rounded-full")}
+                      style={group.geometry === "area" ? { borderColor: group.color } : { backgroundColor: group.color }}
+                    />
+                    <span className="text-[11px] font-medium truncate text-slate-100">{group.label}</span>
+                  </div>
+                  <Badge
+                    count={groupGeojsonCache[group.id] ? groupObjectCounts[group.id] || 0 : "…"}
+                    overflowCount={99999}
+                    showZero
+                    style={{
+                      backgroundColor: `${group.color}33`,
+                      color: "#f1f5f9",
+                      boxShadow: "none",
+                      border: `1px solid ${group.color}66`,
+                      fontSize: "10px",
+                      height: "18px",
+                      lineHeight: "16px",
+                      minWidth: "24px",
+                    }}
+                  />
+                </div>
+              ))}
 
               <div className="flex items-center justify-between border-t border-white/10 pt-2 mt-1">
                 <div className="flex items-center gap-2 truncate">
@@ -1119,6 +1168,7 @@ export function CameraMapPage() {
                 <Badge
                   count={areaFilteredFeatures?.length || 0}
                   overflowCount={99999}
+                  showZero
                   style={{
                     backgroundColor: "rgba(255, 255, 255, 0.25)",
                     color: "#ffffff",
