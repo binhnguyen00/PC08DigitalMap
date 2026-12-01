@@ -1,0 +1,3731 @@
+{
+  "type": "FeatureCollection",
+  "generator": "overpass-turbo",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
+  "timestamp": "2026-12-01T07:18:49Z",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/368906624",
+      "properties": {
+        "@id": "way/368906624",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "yes",
+        "maxheight": "4.5",
+        "maxspeed": "120",
+        "maxspeed:lanes": "120|120|100",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7515886, 20.8066039],
+          [106.7517689, 20.8053403],
+          [106.7519871, 20.8038625],
+          [106.752153, 20.802722],
+          [106.7523968, 20.8011324],
+          [106.7526381, 20.7994067],
+          [106.752783, 20.7982974],
+          [106.7529091, 20.7971346],
+          [106.7529746, 20.7962988],
+          [106.7529501, 20.7954798],
+          [106.75287, 20.7944659],
+          [106.7526606, 20.7932869],
+          [106.7523067, 20.7920181],
+          [106.751931, 20.7910163],
+          [106.7514917, 20.7900857],
+          [106.7510108, 20.789247],
+          [106.7504885, 20.7884695],
+          [106.7499281, 20.7877333],
+          [106.7493076, 20.7870435],
+          [106.7487457, 20.7864665],
+          [106.7480341, 20.7858612],
+          [106.7473703, 20.7853463],
+          [106.7467188, 20.784913]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/384313744",
+      "properties": {
+        "@id": "way/384313744",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "minspeed": "60",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5778657, 20.7753901],
+          [106.5807436, 20.7736637],
+          [106.582322, 20.7728175],
+          [106.5829944, 20.7724962],
+          [106.5836441, 20.7722198],
+          [106.5841879, 20.7720048],
+          [106.5845821, 20.7718581],
+          [106.5853328, 20.7716136],
+          [106.5865195, 20.7712883],
+          [106.5874414, 20.7710956],
+          [106.5883432, 20.7709393],
+          [106.5891735, 20.7708375],
+          [106.5901292, 20.7707794],
+          [106.5916816, 20.7707219],
+          [106.5981582, 20.7706828],
+          [106.6034871, 20.7706111],
+          [106.6098283, 20.7705677]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/384313746",
+      "properties": {
+        "@id": "way/384313746",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "bridge:name": "Cầu Lạch Tray",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "lit": "yes",
+        "maxspeed": "120",
+        "maxspeed:lanes": "120|120|100",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Cầu Lạch Tray",
+        "name:en": "Lach Tray Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.738168, 20.7807735],
+          [106.7371352, 20.7802948],
+          [106.7357848, 20.7796585],
+          [106.7334827, 20.7785951],
+          [106.7321089, 20.7779447],
+          [106.7307891, 20.7773602],
+          [106.7298189, 20.77691],
+          [106.7284355, 20.7762998],
+          [106.7274559, 20.7758541]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/384313747",
+      "properties": {
+        "@id": "way/384313747",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "yes",
+        "maxheight": "4.5",
+        "maxspeed": "120",
+        "maxspeed:lanes": "120|120|100",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7468915, 20.7847268],
+          [106.7475569, 20.7851775],
+          [106.7481953, 20.7856723],
+          [106.748956, 20.7863254],
+          [106.7495325, 20.7869095],
+          [106.7501253, 20.7875903],
+          [106.750714, 20.7883479],
+          [106.7512312, 20.7891431],
+          [106.7517225, 20.7900012],
+          [106.7518747, 20.79032],
+          [106.7521785, 20.7909442],
+          [106.7525731, 20.7919645],
+          [106.752725, 20.7924996],
+          [106.7529231, 20.7932794],
+          [106.7531266, 20.7944789],
+          [106.7532103, 20.7954903],
+          [106.7532181, 20.7963093],
+          [106.7531635, 20.7972245],
+          [106.7530641, 20.7979831],
+          [106.7530032, 20.7983845],
+          [106.7528478, 20.7994269],
+          [106.752603, 20.8011661],
+          [106.7524726, 20.8019908]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/384313748",
+      "properties": {
+        "@id": "way/384313748",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "bridge:name": "Cầu Lạch Tray",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "lit": "yes",
+        "maxspeed": "120",
+        "maxspeed:lanes": "120|120|100",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Cầu Lạch Tray",
+        "name:en": "Lach Tray Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7275721, 20.7756523],
+          [106.7285376, 20.7761034],
+          [106.7299292, 20.7767227],
+          [106.7308923, 20.777167],
+          [106.732218, 20.777756],
+          [106.7335895, 20.778393],
+          [106.7338988, 20.7785368],
+          [106.7349172, 20.7790104],
+          [106.7358771, 20.7794568],
+          [106.7372502, 20.780089],
+          [106.7382765, 20.7805834]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/384534302",
+      "properties": {
+        "@id": "way/384534302",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Ba La",
+        "name:en": "Ba La Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.574916, 20.7771624],
+          [106.5778657, 20.7753901]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/384534303",
+      "properties": {
+        "@id": "way/384534303",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "bridge:name": "Cau Thanh An",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Thanh An",
+        "name:en": "Thanh An Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5087912, 20.809278],
+          [106.5172087, 20.8060463]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/384534304",
+      "properties": {
+        "@id": "way/384534304",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "bridge:name": "Cau Thanh An",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Thanh An",
+        "name:en": "Thanh An Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5173044, 20.8062323],
+          [106.5088923, 20.8094756]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/384534305",
+      "properties": {
+        "@id": "way/384534305",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5512607, 20.7916648],
+          [106.5493066, 20.7928351],
+          [106.5456041, 20.795074],
+          [106.5436618, 20.7961789],
+          [106.541968, 20.7970579],
+          [106.5401601, 20.7979119],
+          [106.5381544, 20.7987726],
+          [106.5360062, 20.7995853],
+          [106.5329102, 20.8006677],
+          [106.529747, 20.8017758]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/384534306",
+      "properties": {
+        "@id": "way/384534306",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5310178, 20.8011037],
+          [106.5328641, 20.8004591],
+          [106.5359178, 20.7993876],
+          [106.5380543, 20.7985779],
+          [106.5400663, 20.7977194],
+          [106.5418406, 20.7968791],
+          [106.5435819, 20.7959859],
+          [106.5448884, 20.7952504],
+          [106.546587, 20.7942317],
+          [106.5526972, 20.7905677]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/384534307",
+      "properties": {
+        "@id": "way/384534307",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Ba La",
+        "name:en": "Ba La Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.578029, 20.7755573],
+          [106.5751123, 20.7772984]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/384534308",
+      "properties": {
+        "@id": "way/384534308",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.6611242, 20.7657446],
+          [106.6590876, 20.7657723],
+          [106.6543439, 20.7658299],
+          [106.6504949, 20.7659209],
+          [106.6489714, 20.7660103],
+          [106.6471441, 20.7662021],
+          [106.6445387, 20.7665331],
+          [106.6416436, 20.7670392],
+          [106.6368344, 20.7679409],
+          [106.6332964, 20.7685837],
+          [106.6300224, 20.7692039],
+          [106.6265888, 20.7698282],
+          [106.6245156, 20.7701812],
+          [106.6227946, 20.7703947],
+          [106.6214938, 20.7705379],
+          [106.6203416, 20.7706351],
+          [106.6192256, 20.7707195],
+          [106.6168758, 20.7707586],
+          [106.6141006, 20.7707727],
+          [106.6102643, 20.770795]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/384534310",
+      "properties": {
+        "@id": "way/384534310",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5088923, 20.8094756],
+          [106.5067222, 20.8102964],
+          [106.5045337, 20.8111601],
+          [106.5025773, 20.8119032],
+          [106.5003701, 20.8127458],
+          [106.4985157, 20.8134362]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/384534345",
+      "properties": {
+        "@id": "way/384534345",
+        "destination": "Hà Nội",
+        "destination:ref": "CT.04",
+        "highway": "motorway_link",
+        "lanes": "2",
+        "lit": "yes",
+        "moped": "no",
+        "motorcycle": "no",
+        "name": "Đi Cao tốc Hà Nội - Hải Phòng",
+        "oneway": "yes",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5216298, 20.7962487],
+          [106.5216093, 20.7964007],
+          [106.5216042, 20.7965765],
+          [106.521642, 20.7967651],
+          [106.5217265, 20.7970337],
+          [106.521859, 20.7972853],
+          [106.5220978, 20.7976662],
+          [106.5227912, 20.7985091],
+          [106.5232712, 20.7993023],
+          [106.5233788, 20.7994944],
+          [106.5240053, 20.8006177],
+          [106.5244127, 20.8015102]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395939758",
+      "properties": {
+        "@id": "way/395939758",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Bãi Sậy",
+        "name:en": "Bai Say Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.1368609, 20.8516067],
+          [106.1378104, 20.8517621]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395939761",
+      "properties": {
+        "@id": "way/395939761",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "bridge:name": "Cau Bay Say",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Bãi Sậy",
+        "name:en": "Bai Say Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.1378746, 20.8519913],
+          [106.1369148, 20.8518349]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395939978",
+      "properties": {
+        "@id": "way/395939978",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.1509116, 20.8538069],
+          [106.1538418, 20.8542659],
+          [106.1560701, 20.8546217],
+          [106.1581531, 20.8548926],
+          [106.1600831, 20.8550896],
+          [106.1624178, 20.8552341],
+          [106.1645895, 20.8552731],
+          [106.170844, 20.855109],
+          [106.1804114, 20.85478],
+          [106.1853748, 20.8546328],
+          [106.1888352, 20.8545321],
+          [106.1900784, 20.854512],
+          [106.1917665, 20.8544925],
+          [106.1933824, 20.854531],
+          [106.195167, 20.8546551],
+          [106.1972227, 20.8548302],
+          [106.1994099, 20.8551606],
+          [106.200731, 20.8553857],
+          [106.2016394, 20.8555558],
+          [106.2038925, 20.8560656],
+          [106.2056342, 20.8565728],
+          [106.208757, 20.8575824],
+          [106.210493, 20.8581474],
+          [106.2115554, 20.8584985],
+          [106.2131541, 20.8589501],
+          [106.214422, 20.8592776],
+          [106.2170091, 20.8598336],
+          [106.2188905, 20.8601452],
+          [106.2209935, 20.8604363],
+          [106.2230031, 20.8606351],
+          [106.2252776, 20.8607895],
+          [106.2341095, 20.8613778],
+          [106.2392591, 20.861727],
+          [106.2452033, 20.8621286],
+          [106.2506656, 20.8624723]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395939980",
+      "properties": {
+        "@id": "way/395939980",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.2507268, 20.8627022],
+          [106.2451982, 20.8623359],
+          [106.2392514, 20.8619427],
+          [106.234097, 20.861588],
+          [106.2252933, 20.8609907],
+          [106.2229776, 20.8608365],
+          [106.2209457, 20.8606482],
+          [106.2188478, 20.8603654],
+          [106.2169563, 20.8600536],
+          [106.2143474, 20.8594708],
+          [106.2130637, 20.8591422],
+          [106.2114351, 20.858683],
+          [106.2055794, 20.8567777],
+          [106.2038275, 20.8562853],
+          [106.2015824, 20.8557288],
+          [106.2006502, 20.8555456],
+          [106.1993705, 20.8553166],
+          [106.1973321, 20.8550367],
+          [106.1951592, 20.8548534],
+          [106.1933383, 20.8547568],
+          [106.1913046, 20.8547105],
+          [106.1900652, 20.8547385],
+          [106.1888367, 20.8547639],
+          [106.185389, 20.8548708],
+          [106.1804232, 20.8550309],
+          [106.1708473, 20.8553382],
+          [106.1645845, 20.8555053],
+          [106.1624124, 20.8554745],
+          [106.1600603, 20.8553196],
+          [106.1581289, 20.8551239],
+          [106.1560343, 20.8548248],
+          [106.1537966, 20.8544822],
+          [106.1508985, 20.8540247]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395943522",
+      "properties": {
+        "@id": "way/395943522",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "bridge:name": "Cầu Yết Kiêu",
+        "bridge:name:en": "Yet Kieu Bridge",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Yết Kiêu",
+        "name:en": "Yet Kieu Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.2506656, 20.8624723],
+          [106.2539756, 20.862699]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395943523",
+      "properties": {
+        "@id": "way/395943523",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "bridge:name": "Cầu Yết Kiêu",
+        "bridge:name:en": "Yet Kieu Bridge",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Yết Kiêu",
+        "name:en": "Yet Kieu Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.2540396, 20.8629297],
+          [106.2507268, 20.8627022]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395944633",
+      "properties": {
+        "@id": "way/395944633",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.2539756, 20.862699],
+          [106.2630334, 20.8633418]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395945230",
+      "properties": {
+        "@id": "way/395945230",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.2902488, 20.8605729],
+          [106.2909946, 20.860434]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395945231",
+      "properties": {
+        "@id": "way/395945231",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "bridge:name": "Cau B-45",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.2910329, 20.8606527],
+          [106.2902904, 20.860794]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395945519",
+      "properties": {
+        "@id": "way/395945519",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3410475, 20.8586887],
+          [106.3404837, 20.8587409],
+          [106.3382739, 20.8588234],
+          [106.3366657, 20.8588484],
+          [106.3351496, 20.8588035],
+          [106.3326567, 20.8586487],
+          [106.330365, 20.8584025],
+          [106.3286618, 20.8581572]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395947074",
+      "properties": {
+        "@id": "way/395947074",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Ngọc Kỳ",
+        "name:en": "Ngoc Ky Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3407997, 20.8584999],
+          [106.3419401, 20.8583875]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395947075",
+      "properties": {
+        "@id": "way/395947075",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Ngọc Kỳ",
+        "name:en": "Ngoc Ky Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3422022, 20.858579],
+          [106.3410475, 20.8586887]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395947076",
+      "properties": {
+        "@id": "way/395947076",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3419401, 20.8583875],
+          [106.3440404, 20.8581705],
+          [106.3459641, 20.8578595],
+          [106.3481452, 20.857439],
+          [106.35034, 20.8568845],
+          [106.3525037, 20.856247],
+          [106.3554154, 20.855221],
+          [106.3581618, 20.8542139],
+          [106.3617134, 20.8528668],
+          [106.3658366, 20.851331]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395947077",
+      "properties": {
+        "@id": "way/395947077",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4384142, 20.8342241],
+          [106.4358632, 20.8350972],
+          [106.43391, 20.8357215],
+          [106.4321005, 20.8362654],
+          [106.4292928, 20.8370317]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395948269",
+      "properties": {
+        "@id": "way/395948269",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "bridge:name": "Cau Thai Binh",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Thái Bình",
+        "name:en": "Thai Binh Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4383401, 20.8340252],
+          [106.4455865, 20.8315056]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395948271",
+      "properties": {
+        "@id": "way/395948271",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "bridge:name": "Cau Thai Binh",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Thái Bình",
+        "name:en": "Thai Binh Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4456835, 20.8317035],
+          [106.4384142, 20.8342241]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/395948273",
+      "properties": {
+        "@id": "way/395948273",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4455865, 20.8315056],
+          [106.4647768, 20.8248923],
+          [106.4714087, 20.8225941],
+          [106.474999, 20.8213652]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802398",
+      "properties": {
+        "@id": "way/681802398",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.2633585, 20.8633705],
+          [106.2665463, 20.8635614],
+          [106.2679504, 20.8636056],
+          [106.2695574, 20.8636209],
+          [106.2718298, 20.8635533],
+          [106.2732061, 20.8634661],
+          [106.2745545, 20.8633337],
+          [106.2756271, 20.8632178],
+          [106.2768863, 20.8630409],
+          [106.278574, 20.8627751],
+          [106.2818368, 20.8621665],
+          [106.2902488, 20.8605729]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802399",
+      "properties": {
+        "@id": "way/681802399",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4292478, 20.836814],
+          [106.4320289, 20.8360594],
+          [106.4337977, 20.8355341],
+          [106.4358147, 20.8348917],
+          [106.4383401, 20.8340252]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802400",
+      "properties": {
+        "@id": "way/681802400",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Thanh Cương",
+        "name:en": "Thanh Cuong Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4825966, 20.8187272],
+          [106.4829905, 20.8185962]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802401",
+      "properties": {
+        "@id": "way/681802401",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4826961, 20.81891],
+          [106.4807606, 20.819584],
+          [106.4755638, 20.8213702]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802402",
+      "properties": {
+        "@id": "way/681802402",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "bridge:name": "Cau So B-26",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.2630334, 20.8633418],
+          [106.2633585, 20.8633705]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802404",
+      "properties": {
+        "@id": "way/681802404",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.2631071, 20.8635542],
+          [106.2540396, 20.8629297]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802405",
+      "properties": {
+        "@id": "way/681802405",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.6101911, 20.7705709],
+          [106.6140966, 20.7705599],
+          [106.615474, 20.77056],
+          [106.6168514, 20.77056],
+          [106.619226, 20.7705055],
+          [106.620306, 20.7704253],
+          [106.62147, 20.7703227],
+          [106.6227503, 20.7701944],
+          [106.6244, 20.7699811],
+          [106.6265505, 20.7696099],
+          [106.6299823, 20.7689931],
+          [106.6332637, 20.7683712],
+          [106.6367795, 20.7677106],
+          [106.6415155, 20.7668453],
+          [106.6444546, 20.7663283],
+          [106.6471247, 20.7659816],
+          [106.6489673, 20.7658026],
+          [106.6505209, 20.7657102],
+          [106.6516615, 20.7656915],
+          [106.6542975, 20.7656116],
+          [106.659022, 20.7655515],
+          [106.6611527, 20.7655167]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802406",
+      "properties": {
+        "@id": "way/681802406",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.428979, 20.8371091],
+          [106.4275783, 20.8374631],
+          [106.4258351, 20.8378662],
+          [106.4237081, 20.8383142],
+          [106.4215764, 20.8387129],
+          [106.4184913, 20.8392002],
+          [106.4103277, 20.8402937],
+          [106.4050007, 20.8410012],
+          [106.4024036, 20.8414189],
+          [106.3995646, 20.841934],
+          [106.3971004, 20.8424097],
+          [106.3916312, 20.843695],
+          [106.3844459, 20.8454242],
+          [106.3813752, 20.8461747]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802407",
+      "properties": {
+        "@id": "way/681802407",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "minspeed": "60",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.6098948, 20.7707904],
+          [106.6034678, 20.770826],
+          [106.598126, 20.7708888],
+          [106.5916976, 20.7709517],
+          [106.5901525, 20.7709997],
+          [106.5891973, 20.7710639],
+          [106.5883859, 20.771167],
+          [106.5874903, 20.7713301],
+          [106.5865609, 20.7715122],
+          [106.5853766, 20.7718407],
+          [106.5846992, 20.7720653],
+          [106.5842843, 20.7722099],
+          [106.583781, 20.772399],
+          [106.583076, 20.772695],
+          [106.5824405, 20.7729881],
+          [106.5809346, 20.7738079],
+          [106.578029, 20.7755573]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802408",
+      "properties": {
+        "@id": "way/681802408",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4980132, 20.8133784],
+          [106.5003275, 20.8125315],
+          [106.5024984, 20.8117234],
+          [106.5044546, 20.8109637],
+          [106.5087912, 20.809278]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802411",
+      "properties": {
+        "@id": "way/681802411",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Tứ Xuyên",
+        "name:en": "Tu Xuyen Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4289219, 20.8368945],
+          [106.4292478, 20.836814]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802412",
+      "properties": {
+        "@id": "way/681802412",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Thanh Cương",
+        "name:en": "Thanh Cuong Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4830792, 20.8187811],
+          [106.4826961, 20.81891]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802413",
+      "properties": {
+        "@id": "way/681802413",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "bridge:name": "Cau So B-26",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.2634386, 20.8635756],
+          [106.2631071, 20.8635542]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802414",
+      "properties": {
+        "@id": "way/681802414",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Mỹ Đức",
+        "name:en": "My Duc Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.6098283, 20.7705677],
+          [106.6101911, 20.7705709]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802415",
+      "properties": {
+        "@id": "way/681802415",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Mỹ Đức",
+        "name:en": "My Duc Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.6102643, 20.770795],
+          [106.6098948, 20.7707904]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/681802416",
+      "properties": {
+        "@id": "way/681802416",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Tứ Xuyên",
+        "name:en": "Tu Xuyen Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4292928, 20.8370317],
+          [106.428979, 20.8371091]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/729955954",
+      "properties": {
+        "@id": "way/729955954",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.2902904, 20.860794],
+          [106.2818803, 20.8623831],
+          [106.278673, 20.8629813],
+          [106.2769275, 20.8632517],
+          [106.2756847, 20.8634309],
+          [106.274571, 20.8635524],
+          [106.2732209, 20.8636742],
+          [106.2718903, 20.8637664],
+          [106.269534, 20.8638264],
+          [106.2679343, 20.8638157],
+          [106.2665476, 20.8637707],
+          [106.2634386, 20.8635756]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/733012977",
+      "properties": {
+        "@id": "way/733012977",
+        "destination:ref": "CT.04",
+        "highway": "motorway_link",
+        "lit": "yes",
+        "moped": "no",
+        "motorcycle": "no",
+        "name": "Đi Cao tốc Hà Nội - Hải Phòng",
+        "oneway": "yes",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5228816, 20.7962199],
+          [106.5225173, 20.7959886],
+          [106.5223288, 20.795883],
+          [106.522178, 20.7958381],
+          [106.522053, 20.7958328],
+          [106.521922, 20.7958673],
+          [106.5218013, 20.7959311],
+          [106.5217146, 20.7960328],
+          [106.5216298, 20.7962487]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/743223160",
+      "properties": {
+        "@id": "way/743223160",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.6611527, 20.7655167],
+          [106.6632064, 20.7654625],
+          [106.6670677, 20.7654364],
+          [106.6743492, 20.7652823]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/743223161",
+      "properties": {
+        "@id": "way/743223161",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.6743404, 20.7655128],
+          [106.667065, 20.7656434],
+          [106.6632116, 20.7656834],
+          [106.6611242, 20.7657446]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/743223162",
+      "properties": {
+        "@id": "way/743223162",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.6865787, 20.7651518],
+          [106.6877189, 20.7651634],
+          [106.6886535, 20.7652154],
+          [106.6894939, 20.7652709],
+          [106.6902912, 20.7653432],
+          [106.6912193, 20.7654372],
+          [106.6926751, 20.7656384],
+          [106.6939846, 20.7658518],
+          [106.6962302, 20.7663046],
+          [106.7020685, 20.7675316],
+          [106.7048238, 20.7681439],
+          [106.7058471, 20.7684001]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/743223163",
+      "properties": {
+        "@id": "way/743223163",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "yes",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "maxspeed:lanes": "120|120|100",
+        "maxspeed:type": "sign",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7231659, 20.7740854],
+          [106.7222368, 20.7737425],
+          [106.7204662, 20.773168],
+          [106.7203954, 20.773145],
+          [106.7184784, 20.7725158],
+          [106.7155333, 20.7715526]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/744272186",
+      "properties": {
+        "@id": "way/744272186",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3659646, 20.8515274],
+          [106.3617992, 20.8530601],
+          [106.3582572, 20.8544081],
+          [106.3555313, 20.8554206],
+          [106.3526093, 20.8564544],
+          [106.3504079, 20.857089],
+          [106.3482016, 20.8576477],
+          [106.3460151, 20.8580831],
+          [106.344161, 20.8583676],
+          [106.3422022, 20.858579]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/744272188",
+      "properties": {
+        "@id": "way/744272188",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3812947, 20.8459795],
+          [106.3844255, 20.8452022],
+          [106.3915718, 20.8434821],
+          [106.3970178, 20.8422034],
+          [106.3995176, 20.8417178],
+          [106.4024056, 20.8411978],
+          [106.4049432, 20.840792],
+          [106.4102435, 20.8400896],
+          [106.4184105, 20.8390022],
+          [106.4215147, 20.8384991],
+          [106.4236437, 20.8380991],
+          [106.425763, 20.8376553],
+          [106.4275212, 20.8372526],
+          [106.4289219, 20.8368945]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/744275900",
+      "properties": {
+        "@id": "way/744275900",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3751546, 20.8478543],
+          [106.3778606, 20.8469571],
+          [106.3812947, 20.8459795]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/744275902",
+      "properties": {
+        "@id": "way/744275902",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3813752, 20.8461747],
+          [106.3778681, 20.8471863],
+          [106.3752462, 20.8480518]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/749336813",
+      "properties": {
+        "@id": "way/749336813",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "no",
+        "maxheight": "4.5",
+        "maxspeed": "120",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7500866, 20.8288596],
+          [106.750039, 20.8282213],
+          [106.7499816, 20.8278256],
+          [106.7498511, 20.8264136],
+          [106.7497688, 20.825378],
+          [106.749734, 20.8246732],
+          [106.7496939, 20.8227713],
+          [106.7497349, 20.8211984],
+          [106.7498116, 20.8196699],
+          [106.7499244, 20.8185044],
+          [106.750231, 20.8160791],
+          [106.7515886, 20.8066039]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/749336814",
+      "properties": {
+        "@id": "way/749336814",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "no",
+        "maxheight": "4.5",
+        "maxspeed": "120",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7518194, 20.806627],
+          [106.7504576, 20.8161289],
+          [106.7501507, 20.8185285],
+          [106.7500387, 20.8197035],
+          [106.7499547, 20.8212151],
+          [106.7499283, 20.8227799],
+          [106.7499676, 20.8246767],
+          [106.7500143, 20.8253631],
+          [106.7500736, 20.8264033],
+          [106.7502232, 20.827805],
+          [106.750328, 20.828895],
+          [106.7504478, 20.8301332]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/749960648",
+      "properties": {
+        "@id": "way/749960648",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "minspeed": "60",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5751123, 20.7772984],
+          [106.5717937, 20.7792859],
+          [106.5712924, 20.7796121],
+          [106.5645661, 20.7836708],
+          [106.5580104, 20.7876297],
+          [106.5512607, 20.7916648]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/749960649",
+      "properties": {
+        "@id": "way/749960649",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxheight": "4.5",
+        "maxspeed": "120",
+        "minspeed": "60",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5526972, 20.7905677],
+          [106.5579273, 20.7874148],
+          [106.5644365, 20.7834837],
+          [106.5711593, 20.7794415],
+          [106.574916, 20.7771624]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/755907887",
+      "properties": {
+        "@id": "way/755907887",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed:lanes": "120|120|100",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7382765, 20.7805834],
+          [106.7402994, 20.7815388],
+          [106.7419015, 20.7822896],
+          [106.7453038, 20.783831],
+          [106.7461294, 20.7842742],
+          [106.7468915, 20.7847268]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/755907888",
+      "properties": {
+        "@id": "way/755907888",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed:lanes": "120|120|100",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7467188, 20.784913],
+          [106.7459889, 20.7844673],
+          [106.745173, 20.784038],
+          [106.7401972, 20.7817153],
+          [106.738168, 20.7807735]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/756213598",
+      "properties": {
+        "@id": "way/756213598",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "no",
+        "maxspeed": "120",
+        "moped": "no",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7514587, 20.8426064],
+          [106.7514735, 20.8424975],
+          [106.7514925, 20.8423558],
+          [106.7514984, 20.8422234],
+          [106.7514876, 20.842084],
+          [106.7514107, 20.8414054],
+          [106.7513086, 20.841176]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/756213599",
+      "properties": {
+        "@id": "way/756213599",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "no",
+        "maxspeed": "120",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7514018, 20.8397921],
+          [106.7514234, 20.8399929],
+          [106.7515231, 20.8408709],
+          [106.7515555, 20.8411589],
+          [106.7515889, 20.8414562],
+          [106.7516202, 20.8417345],
+          [106.7516294, 20.8418169],
+          [106.7516339, 20.8418569],
+          [106.7516382, 20.8418946],
+          [106.7516419, 20.8419278],
+          [106.7516459, 20.8419629],
+          [106.7516501, 20.8420009],
+          [106.7516544, 20.8420388],
+          [106.7516582, 20.8420722],
+          [106.751659, 20.8420795],
+          [106.7516703, 20.8421756],
+          [106.7517238, 20.842385],
+          [106.7517998, 20.84253],
+          [106.751913, 20.8426591]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/759522763",
+      "properties": {
+        "@id": "way/759522763",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.1378104, 20.8517621],
+          [106.140886, 20.8522469],
+          [106.1457209, 20.8529752],
+          [106.1509116, 20.8538069]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/759522764",
+      "properties": {
+        "@id": "way/759522764",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.1508985, 20.8540247],
+          [106.1456923, 20.8532124],
+          [106.1408102, 20.8524505],
+          [106.1378746, 20.8519913]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/759595554",
+      "properties": {
+        "@id": "way/759595554",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "yes",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.2909946, 20.860434],
+          [106.2953482, 20.8596609],
+          [106.3015768, 20.8584715]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/759595555",
+      "properties": {
+        "@id": "way/759595555",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "yes",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3031473, 20.858416],
+          [106.2975441, 20.8594505],
+          [106.2910329, 20.8606527]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/759614027",
+      "properties": {
+        "@id": "way/759614027",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3278184, 20.8578252],
+          [106.3304153, 20.8581842],
+          [106.3326448, 20.8584267],
+          [106.335148, 20.8585917],
+          [106.3366815, 20.8586275],
+          [106.3383176, 20.8586111],
+          [106.3390802, 20.858597],
+          [106.3404521, 20.8585225],
+          [106.3407997, 20.8584999]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/759635554",
+      "properties": {
+        "@id": "way/759635554",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3286618, 20.8581572],
+          [106.3207612, 20.856977]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/759638008",
+      "properties": {
+        "@id": "way/759638008",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3208246, 20.8567607],
+          [106.3278184, 20.8578252]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/759638016",
+      "properties": {
+        "@id": "way/759638016",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3015768, 20.8584715],
+          [106.3115643, 20.8566096],
+          [106.313586, 20.8562942],
+          [106.3153386, 20.8562042],
+          [106.3170323, 20.8562398],
+          [106.318707, 20.8564404],
+          [106.3208246, 20.8567607]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/759638019",
+      "properties": {
+        "@id": "way/759638019",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3207612, 20.856977],
+          [106.3186507, 20.8566589],
+          [106.3170621, 20.8564674],
+          [106.3153731, 20.8564206],
+          [106.3136194, 20.8565311],
+          [106.3115319, 20.8568414],
+          [106.3031473, 20.858416]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/804974511",
+      "properties": {
+        "@id": "way/804974511",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3752462, 20.8480518],
+          [106.3717308, 20.8493668],
+          [106.3659646, 20.8515274]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/804974512",
+      "properties": {
+        "@id": "way/804974512",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.3658366, 20.851331],
+          [106.3716077, 20.8491594],
+          [106.3751546, 20.8478543]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/894916679",
+      "properties": {
+        "@id": "way/894916679",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.6865666, 20.7653608],
+          [106.6849698, 20.7653489],
+          [106.6818633, 20.7653976],
+          [106.6777771, 20.7654555]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/894916680",
+      "properties": {
+        "@id": "way/894916680",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.6777773, 20.765227],
+          [106.681858, 20.7651808],
+          [106.6849522, 20.7651525],
+          [106.6865787, 20.7651518]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/894916681",
+      "properties": {
+        "@id": "way/894916681",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Đa Độ",
+        "name:en": "Da Do Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.6777771, 20.7654555],
+          [106.6743404, 20.7655128]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/894916682",
+      "properties": {
+        "@id": "way/894916682",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Đa Độ",
+        "name:en": "Da Do Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.6743492, 20.7652823],
+          [106.6762743, 20.7652512],
+          [106.6777773, 20.765227]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1058061694",
+      "properties": {
+        "@id": "way/1058061694",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "yes",
+        "maxspeed": "120",
+        "maxspeed:lanes": "120|120|100",
+        "minspeed:lanes": "80|80|60",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7058471, 20.7684001],
+          [106.7059288, 20.7684212],
+          [106.7078462, 20.7689174],
+          [106.7085983, 20.7691211],
+          [106.7092145, 20.7693173]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1154756203",
+      "properties": {
+        "@id": "way/1154756203",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4829905, 20.8185962],
+          [106.4891509, 20.8164666]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1154756204",
+      "properties": {
+        "@id": "way/1154756204",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxheight": "4.5",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4898288, 20.8164569],
+          [106.4868028, 20.8174933],
+          [106.4830792, 20.8187811]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1154756205",
+      "properties": {
+        "@id": "way/1154756205",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4891509, 20.8164666],
+          [106.490952, 20.8158671],
+          [106.4942495, 20.8147124],
+          [106.4980132, 20.8133784]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1154756206",
+      "properties": {
+        "@id": "way/1154756206",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4985157, 20.8134362],
+          [106.494306, 20.8149182],
+          [106.4910085, 20.8160737],
+          [106.4898288, 20.8164569]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1154756207",
+      "properties": {
+        "@id": "way/1154756207",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "yes",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5216369, 20.8044024],
+          [106.5238059, 20.8036339],
+          [106.527827, 20.8022583],
+          [106.5296514, 20.8015901],
+          [106.5310178, 20.8011037]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1154756208",
+      "properties": {
+        "@id": "way/1154756208",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "yes",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.529747, 20.8017758],
+          [106.5278861, 20.8024129],
+          [106.5238761, 20.8038295],
+          [106.5219664, 20.8045205]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1154756209",
+      "properties": {
+        "@id": "way/1154756209",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5219664, 20.8045205],
+          [106.5217166, 20.8046116],
+          [106.5186506, 20.8057079],
+          [106.5173044, 20.8062323]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1154756210",
+      "properties": {
+        "@id": "way/1154756210",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5172087, 20.8060463],
+          [106.5185818, 20.8055239],
+          [106.5202977, 20.8048828],
+          [106.5216369, 20.8044024]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1154756212",
+      "properties": {
+        "@id": "way/1154756212",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "yes",
+        "maxspeed": "120",
+        "maxspeed:lanes": "120|120|100",
+        "maxspeed:type": "sign",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.725036, 20.7745697],
+          [106.7266284, 20.7752232],
+          [106.7275721, 20.7756523]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1184396845",
+      "properties": {
+        "@id": "way/1184396845",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "6",
+        "lit": "yes",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "concrete:plates",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7112001, 20.7702291],
+          [106.7091486, 20.7695166]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1184396848",
+      "properties": {
+        "@id": "way/1184396848",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "yes",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "maxspeed:lanes": "120|120|100",
+        "maxspeed:type": "sign",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7156161, 20.7713566],
+          [106.7165655, 20.7716652],
+          [106.7186455, 20.7723414],
+          [106.7205026, 20.7729644],
+          [106.7222788, 20.7735598],
+          [106.7235884, 20.7740283],
+          [106.725036, 20.7745697]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1184396849",
+      "properties": {
+        "@id": "way/1184396849",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "5",
+        "lit": "yes",
+        "maxspeed": "30",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "concrete:plates",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7155333, 20.7715526],
+          [106.7141111, 20.771195],
+          [106.7126992, 20.7707497]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1184396851",
+      "properties": {
+        "@id": "way/1184396851",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "6",
+        "lit": "yes",
+        "maxspeed:lanes": "120|120|100",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "concrete:plates",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7092145, 20.7693173],
+          [106.7105604, 20.7697411],
+          [106.712799, 20.7705109]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1184396852",
+      "properties": {
+        "@id": "way/1184396852",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "yes",
+        "maxspeed": "120",
+        "maxspeed:lanes": "120|120|100",
+        "minspeed:lanes": "80|80|60",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7091486, 20.7695166],
+          [106.7084854, 20.7693118],
+          [106.7077774, 20.7690989],
+          [106.7064516, 20.7687724],
+          [106.7047476, 20.7683508],
+          [106.7020132, 20.7677414],
+          [106.6961789, 20.7664971],
+          [106.6939566, 20.7660667],
+          [106.6926591, 20.7658441],
+          [106.6911986, 20.7656473],
+          [106.6902524, 20.7655596],
+          [106.6894685, 20.7654945],
+          [106.6886188, 20.7654452],
+          [106.6877055, 20.7653937],
+          [106.6865666, 20.7653608]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1227493095",
+      "properties": {
+        "@id": "way/1227493095",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4756011, 20.8211543],
+          [106.480699, 20.8193912],
+          [106.4825966, 20.8187272]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1227493096",
+      "properties": {
+        "@id": "way/1227493096",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Thanh Hồng",
+        "name:en": "Thanh Hong Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4755638, 20.8213702],
+          [106.4749472, 20.8215862]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1227493097",
+      "properties": {
+        "@id": "way/1227493097",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "maxspeed": "120",
+        "name": "Đường cao tốc Hà Nội-Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.4749472, 20.8215862],
+          [106.4715055, 20.8227932],
+          [106.4649616, 20.8250622],
+          [106.4456835, 20.8317035]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1227493098",
+      "properties": {
+        "@id": "way/1227493098",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "bridge": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "layer": "2",
+        "maxspeed": "120",
+        "name": "Cầu Thanh Hồng",
+        "name:en": "Thanh Hong Bridge",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.474999, 20.8213652],
+          [106.4756011, 20.8211543]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1233854856",
+      "properties": {
+        "@id": "way/1233854856",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "yes",
+        "maxheight": "4.5",
+        "maxspeed": "120",
+        "maxspeed:lanes": "120|120|100",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7524726, 20.8019908],
+          [106.7523783, 20.8027028],
+          [106.7522201, 20.8039036],
+          [106.7519998, 20.8053547],
+          [106.7518194, 20.806627]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1354137620",
+      "properties": {
+        "@id": "way/1354137620",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "6",
+        "lit": "yes",
+        "maxheight": "4.75",
+        "maxspeed:lanes": "120|120|100",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "concrete:plates",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7140407, 20.7708894],
+          [106.7156161, 20.7713566]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1483838041",
+      "properties": {
+        "@id": "way/1483838041",
+        "destination": "Hà Nội",
+        "destination:ref": "CT.04",
+        "highway": "motorway_link",
+        "lanes": "2",
+        "lit": "yes",
+        "moped": "no",
+        "motorcycle": "no",
+        "name": "Đi Cao tốc Hà Nội - Hải Phòng",
+        "oneway": "yes",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.5220462, 20.7952796],
+          [106.5219231, 20.7954592],
+          [106.5218833, 20.7955357],
+          [106.5217504, 20.7957989],
+          [106.5217076, 20.795927],
+          [106.5216298, 20.7962487]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1488501183",
+      "properties": {
+        "@id": "way/1488501183",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "no",
+        "maxspeed": "120",
+        "moped": "no",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.751232, 20.8403304],
+          [106.7512797, 20.8401126],
+          [106.75127, 20.8400015],
+          [106.7512514, 20.8397892],
+          [106.7511949, 20.8395107],
+          [106.7511189, 20.8391359]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1488501184",
+      "properties": {
+        "@id": "way/1488501184",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "no",
+        "maxspeed": "120",
+        "moped": "no",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "concrete",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7513086, 20.841176],
+          [106.751232, 20.8403304]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1525176087",
+      "properties": {
+        "@id": "way/1525176087",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "no",
+        "maxheight": "4.5",
+        "maxspeed": "120",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.751095, 20.8364242],
+          [106.7512193, 20.8376158],
+          [106.7513161, 20.838607],
+          [106.7513653, 20.8390832],
+          [106.7514018, 20.8397921]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1525176094",
+      "properties": {
+        "@id": "way/1525176094",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "no",
+        "maxheight": "4.5",
+        "maxspeed": "120",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7511189, 20.8391359],
+          [106.7510707, 20.8386295],
+          [106.7509789, 20.837644],
+          [106.7508177, 20.8360384],
+          [106.7506904, 20.834682],
+          [106.7505186, 20.8331624],
+          [106.7503921, 20.8319706],
+          [106.7502191, 20.8300764],
+          [106.750136, 20.8293131]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1576307507",
+      "properties": {
+        "@id": "way/1576307507",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "yes",
+        "maxheight": "4.75",
+        "maxspeed": "120",
+        "maxspeed:lanes": "120|120|100",
+        "maxspeed:type": "sign",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7274559, 20.7758541],
+          [106.7265014, 20.7754121],
+          [106.7249123, 20.7747299],
+          [106.7231659, 20.7740854]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1576308095",
+      "properties": {
+        "@id": "way/1576308095",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "no",
+        "maxheight": "4.5",
+        "maxspeed": "120",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7504478, 20.8301332],
+          [106.7506332, 20.8319561],
+          [106.7507562, 20.8331479],
+          [106.7508758, 20.8342001]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1584411028",
+      "properties": {
+        "@id": "way/1584411028",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "6",
+        "lit": "yes",
+        "maxheight": "4.75",
+        "maxspeed": "60",
+        "maxspeed:lanes": "120|120|100",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "concrete:plates",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7129713, 20.7705634],
+          [106.7140407, 20.7708894]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1584411029",
+      "properties": {
+        "@id": "way/1584411029",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "6",
+        "lit": "yes",
+        "maxheight": "4.75",
+        "maxspeed": "30",
+        "maxspeed:lanes": "120|120|100",
+        "minspeed:lanes": "80|80|60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "concrete:plates",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.712799, 20.7705109],
+          [106.7129713, 20.7705634]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1584411533",
+      "properties": {
+        "@id": "way/1584411533",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "6",
+        "lit": "yes",
+        "maxspeed": "60",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "concrete:plates",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7124864, 20.7706758],
+          [106.7112001, 20.7702291]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1584411534",
+      "properties": {
+        "@id": "way/1584411534",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "6",
+        "lit": "yes",
+        "maxspeed": "30",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "concrete:plates",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7126992, 20.7707497],
+          [106.7124864, 20.7706758]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1585332295",
+      "properties": {
+        "@id": "way/1585332295",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "no",
+        "maxheight": "4.5",
+        "maxspeed": "120",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.750136, 20.8293131],
+          [106.7500866, 20.8288596]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1585338263",
+      "properties": {
+        "@id": "way/1585338263",
+        "alt_name": "Quốc lộ 5B",
+        "alt_name:en": "National Route 5B",
+        "alt_ref": "QL.5B",
+        "embankment": "yes",
+        "highway": "motorway",
+        "lanes": "3",
+        "lit": "no",
+        "maxheight": "4.5",
+        "maxspeed": "80",
+        "motorcycle": "no",
+        "name": "Đường cao tốc Hà Nội - Hải Phòng",
+        "name:en": "Hanoi - Haiphong Expressway",
+        "oneway": "yes",
+        "ref": "CT.04",
+        "surface": "asphalt",
+        "toll": "yes"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [106.7508758, 20.8342001],
+          [106.7510534, 20.8360259],
+          [106.751095, 20.8364242]
+        ]
+      }
+    }
+  ]
+}
