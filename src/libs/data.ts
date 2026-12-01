@@ -44,7 +44,7 @@ export const SATELLITE_MAP_STYLE = {
 } as const;
 
 
-const SATELLITE_IMAGERY_TILES = [0, 1, 2, 3].map((server) => `https://mt${server}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi`);
+const SATELLITE_IMAGERY_TILES = [0, 1, 2, 3].map((server) => `https://mt${server}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=vi&scale=2`);
 
 export const SATELLITE_IMAGERY_STYLE = {
   version: 8,
