@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Upload toàn bộ file .json/.geojson trong data/ (bỏ qua thư mục bak/) và file DS. camera.xlsx lên R2 bucket pc08-digital-data.
 # Yêu cầu: đã `npx wrangler login`, hoặc đặt CLOUDFLARE_API_TOKEN (quyền R2 Edit).
+# Bỏ qua Camera/cameras.geojson vì file này được sửa online. Muốn ghi đè: thêm --overwrite-cameras.
 set -euo pipefail
+
+OVERWRITE_CAMERAS=false
+[[ "${1:-}" == "--overwrite-cameras" ]] && OVERWRITE_CAMERAS=true
 
 BUCKET="pc08-digital-data"
 PROJECT_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -15,6 +19,10 @@ fi
 count=0
 while IFS= read -r -d '' f; do
   key="${f#data/}"
+  if [[ "$key" == "Camera/cameras.geojson" && "$OVERWRITE_CAMERAS" == false ]]; then
+    echo "⏭ Bỏ qua $key (sửa online)"
+    continue
+  fi
   echo "→ $key"
   npx --yes wrangler r2 object put "$BUCKET/$key" --file "$f" \
     --content-type "application/json; charset=utf-8" --remote </dev/null
