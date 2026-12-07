@@ -1,7 +1,8 @@
-import { App, Badge, Button, Checkbox, Divider, Input, Segmented, Spin, Typography } from "antd";
+import { App, Button, Checkbox, Divider, Input, Segmented, Spin, Typography } from "antd";
 import { CctvIcon, ClipboardListIcon, FileSpreadsheetIcon, LandmarkIcon, SearchIcon } from "@animateicons/react/lucide";
 import React from "react";
 
+import { CAMERA_SIDEBAR_WIDTH, CameraDetailSidebar, getModalContainer, ISelectedCamera } from "@/components/CameraDetailSidebar";
 import {
   Map,
   MapControls,
@@ -32,6 +33,7 @@ import {
   IHeadquarter,
   MAP_OBJECT_GROUPS,
 } from "@/libs/data";
+import { CameraCollection, getCameraValues } from "@/libs/cameraEdit";
 import { exportCamerasToExcel, saveBlob } from "@/libs/cameraExport";
 import { useMapSidebarStore } from "@/stores/mapSidebar";
 
@@ -49,6 +51,8 @@ const TYPE_COLORS: Record<string, string> = {
 };
 
 const DEFAULT_COLOR = "#f59e0b";
+
+const CAMERA_ZOOM = 16;
 
 // Camera nằm trong bán kính này quanh tuyến đường thì được coi là camera của tuyến.
 const ROUTE_BUFFER_METERS = 200;
@@ -327,12 +331,15 @@ function CameraMapLayers({
 export function CameraMapPage() {
   const mapRef = React.useRef<MapRef>(null);
   const { basemap, showCityBoundary } = useMapSidebarStore();
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const [isExporting, setIsExporting] = React.useState(false);
-  const [data, setData] = React.useState<any>(null);
+  const [data, setData] = React.useState<CameraCollection | null>(null);
   const [haiphongBoundary, setHaiphongBoundary] = React.useState<any>(null);
   const [searchVal, setSearchVal] = React.useState("");
-  const [selectedCamera, setSelectedCamera] = React.useState<any>(null);
+  const [selectedCameraId, setSelectedCameraId] = React.useState<number | null>(null);
+  const selectedCameraIdRef = React.useRef(selectedCameraId);
+  selectedCameraIdRef.current = selectedCameraId;
+  const isCameraDirtyRef = React.useRef(false);
   const [isFetching, setIsFetching] = React.useState(false);
   const [showHeadquarters, setShowHeadquarters] = React.useState(true);
   const [selectedHQ, setSelectedHQ] = React.useState<IHeadquarter | null>(null);
@@ -421,16 +428,61 @@ export function CameraMapPage() {
     setSelectedHQ(null);
   }, []);
 
-  const handleCameraSelect = React.useCallback((camera: any) => {
-    setSelectedCamera(camera);
-    if (camera && mapRef.current) {
-      mapRef.current.flyTo({
-        center: camera.coordinates,
-        zoom: 14,
-        duration: 1000,
-      });
-    }
+  // Lấy camera từ dữ liệu gốc: toạ độ trong sự kiện click của bản đồ bị làm tròn.
+  const selectedCamera = React.useMemo<ISelectedCamera | null>(() => {
+    const feature = data?.features.find((item) => item.properties.id === selectedCameraId);
+    return feature
+      ? { properties: feature.properties, coordinates: feature.geometry.coordinates as [number, number] }
+      : null;
+  }, [data, selectedCameraId]);
+  const selectedCameraValues = React.useMemo(
+    () => (data && selectedCameraId !== null ? getCameraValues(data, selectedCameraId) : null),
+    [data, selectedCameraId]
+  );
+
+  const flyToCamera = React.useCallback((coordinates: [number, number]) => {
+    mapRef.current?.flyTo({
+      center: coordinates,
+      zoom: CAMERA_ZOOM,
+      duration: 1000,
+      offset: window.innerWidth >= 1024 ? [-CAMERA_SIDEBAR_WIDTH / 2, 0] : [0, 0],
+    });
   }, []);
+
+  const confirmDiscard = React.useCallback((proceed: () => void) => {
+    if (!isCameraDirtyRef.current) return proceed();
+    modal.confirm({
+      title: "Bỏ các thay đổi chưa lưu?",
+      okText: "Bỏ thay đổi",
+      cancelText: "Tiếp tục sửa",
+      getContainer: getModalContainer,
+      onOk: () => {
+        isCameraDirtyRef.current = false;
+        proceed();
+      },
+    });
+  }, [modal]);
+
+  const handleCameraSelect = React.useCallback((camera: any) => {
+    const open = () => {
+      setSelectedCameraId(camera.properties.id);
+      flyToCamera(camera.coordinates);
+    };
+    if (camera.properties.id === selectedCameraIdRef.current) return open();
+    confirmDiscard(open);
+  }, [confirmDiscard, flyToCamera]);
+
+  const handleCameraClose = React.useCallback(() => confirmDiscard(() => setSelectedCameraId(null)), [confirmDiscard]);
+
+  const handleCameraDirtyChange = React.useCallback((isDirty: boolean) => {
+    isCameraDirtyRef.current = isDirty;
+  }, []);
+
+  const handleCameraSaved = (id: number, collection: CameraCollection) => {
+    setData(collection);
+    const values = getCameraValues(collection, id);
+    if (values && selectedCameraIdRef.current === id) flyToCamera([values.longitude, values.latitude]);
+  };
 
   // Đợt 2: gửi nguyên file danh sách gốc. Đợt 3: xuất camera đang hiển thị kèm phường/xã và tuyến đường.
   const handleExportExcel = () => {
@@ -721,7 +773,7 @@ export function CameraMapPage() {
           maxZoom={16}
           styles={getBasemapStyles(basemap)}
         >
-          <MapControls position="top-right" showFullscreen showExport showLocate />
+          <MapControls className={cn(selectedCamera && "lg:right-97!")} position="top-right" showFullscreen showExport showLocate />
           <MapFullscreenTitle subtitle="BẢN ĐỒ CAMERA" />
 
           {showCityBoundary && haiphongBoundary && (
@@ -815,8 +867,10 @@ export function CameraMapPage() {
               latitude={hq.lat}
               onClick={(e) => {
                 e.stopPropagation();
-                setSelectedHQ(hq);
-                setSelectedCamera(null);
+                confirmDiscard(() => {
+                  setSelectedHQ(hq);
+                  setSelectedCameraId(null);
+                });
               }}
             >
               <MarkerContent className="z-30 pointer-events-auto">
@@ -923,101 +977,15 @@ export function CameraMapPage() {
             </MapMarker>
           )}
 
-          {selectedCamera && (
-            <MapPopup
-              longitude={selectedCamera.coordinates[0]}
-              latitude={selectedCamera.coordinates[1]}
-              onClose={() => setSelectedCamera(null)}
-              closeButton
-              closeOnClick={false}
-              className="z-30 w-120 h-fit max-w-[90vw]"
-              offset={16}
-            >
-              <div className="text-zinc-100 w-full flex flex-col gap-2">
-                <div className="font-bold border-b border-white/10 pb-1.5 pr-4 flex items-center gap-1.5">
-                  <div
-                    className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/20"
-                    style={{
-                      backgroundColor: TYPE_COLORS[selectedCamera.properties.type] || DEFAULT_COLOR,
-                      boxShadow: `0 0 6px ${(TYPE_COLORS[selectedCamera.properties.type] || DEFAULT_COLOR)}80`,
-                    }}
-                  />
-                  <span className="text-xs sm:text-sm font-semibold truncate" title={selectedCamera.properties.name}>
-                    {selectedCamera.properties.name}
-                  </span>
-                </div>
-
-                <div className="flex flex-col gap-2 text-xs max-h-100 overflow-y-auto pr-1">
-                  <div className="flex justify-between items-center gap-2">
-                    <span className="text-zinc-400">Loại</span>
-                    <Badge
-                      status="default"
-                      text={<span className="text-xs text-white! font-semibold">{selectedCamera.properties.type}</span>}
-                      color={TYPE_COLORS[selectedCamera.properties.type] || DEFAULT_COLOR}
-                    />
-                  </div>
-
-                  <div className="flex justify-between items-start gap-2">
-                    <span className="text-zinc-400 shrink-0">Hướng</span>
-                    <span className="font-medium text-zinc-100 text-right">{selectedCamera.properties.direction || "-"}</span>
-                  </div>
-
-                  <div className="flex justify-between items-start gap-2">
-                    <span className="text-zinc-400 shrink-0">HT. 33 camera cũ</span>
-                    <span className="font-medium text-zinc-100 text-right">{selectedCamera.properties.oldSystem || "-"}</span>
-                  </div>
-
-                  <div className="flex justify-between items-start gap-2">
-                    <span className="text-zinc-400 shrink-0">Mạng</span>
-                    <span className="font-medium text-zinc-100 text-right">{selectedCamera.properties.network || "-"}</span>
-                  </div>
-
-                  <div className="flex justify-between items-start gap-2">
-                    <span className="text-zinc-400 shrink-0">Điện/Tủ</span>
-                    <span className="font-medium text-zinc-100 text-right">{selectedCamera.properties.power || "-"}</span>
-                  </div>
-
-                  <div className="flex flex-col gap-1">
-                    <span className="text-zinc-400">Ghi chú</span>
-                    <span className="font-medium text-zinc-200 bg-white/5 p-2 rounded border border-white/5 text-xs leading-normal">
-                      {selectedCamera.properties.note || "-"}
-                    </span>
-                  </div>
-
-                  {selectedCamera.properties.description && (
-                    <div className="flex flex-col gap-1">
-                      <span className="text-zinc-400">Mô tả chi tiết</span>
-                      <span className="font-medium text-zinc-300 bg-white/5 p-2 rounded border border-white/5 text-xs leading-relaxed wrap-break-word whitespace-pre-wrap max-h-36 overflow-y-auto">
-                        {selectedCamera.properties.description}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="flex justify-between items-center gap-2 pt-1.5 border-t border-white/10 mt-1">
-                    <span className="text-zinc-400">Bản đồ</span>
-                    <Typography.Link
-                      href={`https://www.google.com/maps?q=${selectedCamera.coordinates[1]},${selectedCamera.coordinates[0]}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-400! hover:text-blue-300! font-semibold inline-flex items-center gap-1 cursor-pointer text-xs"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                      }}
-                    >
-                      <svg
-                        className="w-3.5 h-3.5 shrink-0 fill-[#EA4335]"
-                        viewBox="0 0 24 24"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path d="M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22C12 22 19 14.25 19 9C19 5.13 15.87 2 12 2ZM12 11.5C10.62 11.5 9.5 10.38 9.5 9C9.5 7.62 10.62 6.5 12 6.5C13.38 6.5 14.5 7.62 14.5 9C14.5 10.38 13.38 11.5 12 11.5Z" />
-                      </svg>
-                      <span className="text-xs">Google Maps</span>
-                    </Typography.Link>
-                  </div>
-                </div>
-              </div>
-            </MapPopup>
-          )}
+          <CameraDetailSidebar
+            camera={selectedCamera}
+            original={selectedCameraValues}
+            onClose={handleCameraClose}
+            onDirtyChange={handleCameraDirtyChange}
+            onReload={handleRefetch}
+            onSaved={handleCameraSaved}
+            onDeleted={(_id, collection) => setData(collection)}
+          />
 
           {/* Legend Panel at bottom-right */}
           <div
@@ -1025,6 +993,7 @@ export function CameraMapPage() {
             data-legend-collapsed={!isLegendOpen}
             className={cn(
               "absolute bottom-4 right-4 z-20 bg-black/50 text-white backdrop-blur-md border border-white/15 shadow-2xl rounded-xl text-xs font-sans leading-relaxed select-none transition-all duration-300",
+              selectedCamera && "lg:right-99",
               isLegendOpen ? "w-72 p-4" : "w-auto px-3 py-1.5 cursor-pointer hover:bg-black/75"
             )}
             onClick={!isLegendOpen ? () => setIsLegendOpen(true) : undefined}
