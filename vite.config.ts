@@ -60,7 +60,7 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), dataPlugin()],
   resolve: {
     alias: {
-      "@": "/src",
+      "@": path.resolve(process.cwd(), "src"),
     },
     dedupe: ["react", "react-dom", "react-router", "react-router-dom"],
   },
