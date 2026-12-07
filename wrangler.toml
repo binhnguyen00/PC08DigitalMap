@@ -11,3 +11,8 @@ run_worker_first = ["/data/*", "/api/*"]
 [[r2_buckets]]
 binding = "DATA_BUCKET"
 bucket_name = "pc08-digital-data"
+
+# Cloudflare Access bảo vệ /api/* (ứng dụng "gis-csgthp-api"). Worker dùng để xác minh JWT.
+[vars]
+ACCESS_TEAM_DOMAIN = "jackjack666.cloudflareaccess.com"
+ACCESS_AUD = "a438f2e382a9b09b10b18e27c72a9ad480958e1b65c4dfed65f6d6f94b7c863d"
