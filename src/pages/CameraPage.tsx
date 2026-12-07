@@ -277,8 +277,8 @@ function CameraMapLayers({
           // Rê chuột vào camera → phóng to để biết đang trỏ vào điểm nào.
           "circle-radius": [
             "interpolate", ["linear"], ["zoom"],
-            10, ["case", ["boolean", ["feature-state", "hover"], false], 7, 3.5],
-            15, ["case", ["boolean", ["feature-state", "hover"], false], 8, 4],
+            10, ["case", ["boolean", ["feature-state", "hover"], false], 9, 6],
+            15, ["case", ["boolean", ["feature-state", "hover"], false], 12, 9],
           ],
           "circle-color": [
             "match",
@@ -291,7 +291,7 @@ function CameraMapLayers({
             TYPE_COLORS["giám sát"],
             DEFAULT_COLOR,
           ],
-          "circle-stroke-width": ["case", ["boolean", ["feature-state", "hover"], false], 2, 1],
+          "circle-stroke-width": ["case", ["boolean", ["feature-state", "hover"], false], 2.5, 1.5],
           "circle-stroke-color": "#ffffff",
         },
       });
