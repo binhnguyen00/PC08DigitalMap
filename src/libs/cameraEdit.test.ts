@@ -54,7 +54,11 @@ describe("applyCameraEdit", () => {
 
   it.each([
     ["Vị trí: X; Toạ độ: 20.763557, 106.739679; Hướng: Y", "Vị trí: X; Toạ độ: 20.5, 106.5; Hướng: Y"],
-    ["X; Toạ độ lat: 20.739963; Toạ độ lon: 106.657281; Y", "X; Toạ độ lat: 20.5; Toạ độ lon: 106.5; Y"],
+    ["X; Toạ độ lat: 20.763557; Toạ độ lon: 106.739679; Y", "X; Toạ độ lat: 20.5; Toạ độ lon: 106.5; Y"],
+    ["Tọa độ: 20.763557°N, 106.739679°E", "Tọa độ: 20.5°N, 106.5°E"],
+    ["kinh độ: 106.739679, vĩ độ: 20.76355", "kinh độ: 106.5, vĩ độ: 20.5"],
+    ["Toạ độ: 20.763557,106.739679", "Toạ độ: 20.5,106.5"],
+    ["Cột khác: 20.863557, 106.839679; cách 20.8m", "Cột khác: 20.863557, 106.839679; cách 20.8m"],
     ["Toạ độ: xem bản đồ", "Toạ độ: xem bản đồ"],
   ])("updates coordinates in description %j", (description, expected) => {
     const result = applyCameraEdit(collection(camera(1, "A", description)), 1, original, next);

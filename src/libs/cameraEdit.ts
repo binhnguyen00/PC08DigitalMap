@@ -15,6 +15,8 @@ export const LOGIN_URL = "/api/login?returnTo=/cameras";
 
 const CAMERA_FILE = "Camera/cameras.geojson";
 const MAX_RETRIES = 3;
+// Số trong mô tả lệch không quá mức này (khoảng 100 m) được coi là toạ độ của chính camera.
+const COORDINATE_TOLERANCE = 0.001;
 
 export function getCameraValues(collection: CameraCollection, id: number): ICameraValues | null {
   const matches = collection.features.filter((feature) => feature.properties.id === id);
@@ -51,10 +53,11 @@ export function applyCameraEdit(
       if (feature.properties.id !== id) return feature;
       const properties: Record<string, any> = { ...feature.properties, name: next.name.trim() };
       if (!isMoved) return { ...feature, properties };
-      const description = String(properties.description ?? "")
-        .replace(/(Toạ độ: )-?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?/, (_match, label) => `${label}${latitude}, ${longitude}`)
-        .replace(/(Toạ độ lat: )-?\d+(?:\.\d+)?/, (_match, label) => `${label}${latitude}`)
-        .replace(/(Toạ độ lon: )-?\d+(?:\.\d+)?/, (_match, label) => `${label}${longitude}`);
+      const description = String(properties.description ?? "").replace(/-?\d+\.\d{4,}/g, (text) => {
+        if (Math.abs(Number(text) - original.latitude) < COORDINATE_TOLERANCE) return String(latitude);
+        if (Math.abs(Number(text) - original.longitude) < COORDINATE_TOLERANCE) return String(longitude);
+        return text;
+      });
       return {
         ...feature,
         geometry: { ...feature.geometry, coordinates: [longitude, latitude] },

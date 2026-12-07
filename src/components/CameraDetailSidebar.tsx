@@ -22,6 +22,7 @@ export interface ISelectedCamera {
 interface ICameraDetailProps {
   original: ICameraValues | null;
   onDirtyChange: (isDirty: boolean) => void;
+  onBusyChange: (isBusy: boolean) => void;
   onReload: () => void;
   onSaved: (id: number, collection: CameraCollection) => void;
   onDeleted: (id: number, collection: CameraCollection) => void;
@@ -44,6 +45,7 @@ function CameraDetail({
   camera,
   original,
   onDirtyChange,
+  onBusyChange,
   onReload,
   onSaved,
   onDeleted,
@@ -71,7 +73,7 @@ function CameraDetail({
     original &&
       values &&
       values.name !== undefined &&
-      (values.name !== original.name || values.longitude !== original.longitude || values.latitude !== original.latitude)
+      (values.name.trim() !== original.name.trim() || values.longitude !== original.longitude || values.latitude !== original.latitude)
   );
 
   React.useEffect(() => {
@@ -81,6 +83,7 @@ function CameraDetail({
 
   const run = async (action: "save" | "delete", operation: () => Promise<void>) => {
     setPendingAction(action);
+    onBusyChange(true);
     setError(null);
     try {
       await operation();
@@ -90,7 +93,14 @@ function CameraDetail({
         setError(
           <>
             Camera này vừa được người khác thay đổi. Hãy tải lại dữ liệu rồi thử lại.{" "}
-            <Typography.Link onClick={onReload}>Tải lại</Typography.Link>
+            <Typography.Link
+              onClick={() => {
+                setError(null);
+                onReload();
+              }}
+            >
+              Tải lại
+            </Typography.Link>
           </>
         );
       } else if (operationError instanceof UnauthenticatedError) {
@@ -105,6 +115,7 @@ function CameraDetail({
       }
     } finally {
       setPendingAction(null);
+      onBusyChange(false);
     }
   };
 
@@ -112,7 +123,6 @@ function CameraDetail({
     if (!original || !canEdit || !isDirty) return;
     run("save", async () => {
       const collection = await saveCamera(id, original, next);
-      onDirtyChange(false);
       onSaved(id, collection);
       message.success("Đã lưu camera");
     });
@@ -138,7 +148,6 @@ function CameraDetail({
       onOk: () => {
         run("delete", async () => {
           const collection = await deleteCamera(id, original);
-          onDirtyChange(false);
           onDeleted(id, collection);
           message.success("Đã xoá camera");
         });

@@ -340,6 +340,7 @@ export function CameraMapPage() {
   const selectedCameraIdRef = React.useRef(selectedCameraId);
   selectedCameraIdRef.current = selectedCameraId;
   const isCameraDirtyRef = React.useRef(false);
+  const isCameraBusyRef = React.useRef(false);
   const [isFetching, setIsFetching] = React.useState(false);
   const [showHeadquarters, setShowHeadquarters] = React.useState(true);
   const [selectedHQ, setSelectedHQ] = React.useState<IHeadquarter | null>(null);
@@ -450,6 +451,10 @@ export function CameraMapPage() {
   }, []);
 
   const confirmDiscard = React.useCallback((proceed: () => void) => {
+    if (isCameraBusyRef.current) {
+      message.info("Đang xử lý, vui lòng chờ");
+      return;
+    }
     if (!isCameraDirtyRef.current) return proceed();
     modal.confirm({
       title: "Bỏ các thay đổi chưa lưu?",
@@ -461,7 +466,7 @@ export function CameraMapPage() {
         proceed();
       },
     });
-  }, [modal]);
+  }, [modal, message]);
 
   const handleCameraSelect = React.useCallback((camera: any) => {
     const open = () => {
@@ -476,6 +481,10 @@ export function CameraMapPage() {
 
   const handleCameraDirtyChange = React.useCallback((isDirty: boolean) => {
     isCameraDirtyRef.current = isDirty;
+  }, []);
+
+  const handleCameraBusyChange = React.useCallback((isBusy: boolean) => {
+    isCameraBusyRef.current = isBusy;
   }, []);
 
   const handleCameraSaved = (id: number, collection: CameraCollection) => {
@@ -982,9 +991,13 @@ export function CameraMapPage() {
             original={selectedCameraValues}
             onClose={handleCameraClose}
             onDirtyChange={handleCameraDirtyChange}
+            onBusyChange={handleCameraBusyChange}
             onReload={handleRefetch}
             onSaved={handleCameraSaved}
-            onDeleted={(_id, collection) => setData(collection)}
+            onDeleted={(_id, collection) => {
+              isCameraDirtyRef.current = false;
+              setData(collection);
+            }}
           />
 
           {/* Legend Panel at bottom-right */}
