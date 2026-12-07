@@ -58,7 +58,6 @@ const CAMERA_ZOOM = 16;
 const SEARCH_LIMIT = 50;
 
 // Camera nằm trong bán kính này quanh tuyến đường thì được coi là camera của tuyến.
-const ROUTE_BUFFER_METERS = 200;
 const METERS_PER_DEGREE = 111320;
 
 type Ring = [number, number][];
@@ -633,22 +632,6 @@ export function CameraMapPage() {
       });
   }, []);
 
-  const groupPolygonIndex = React.useMemo(() => {
-    if (!isDot3) return null;
-    const index = loadedActiveGroups
-      .filter((group) => group.geometry === "area")
-      .flatMap((group) => buildPolygonIndex(groupGeojsonCache[group.id]));
-    return index.length > 0 ? index : null;
-  }, [isDot3, loadedActiveGroups.map((group) => group.id).join("|"), groupGeojsonCache]);
-
-  const groupRouteSegments = React.useMemo(() => {
-    if (!isDot3) return null;
-    const segments = loadedActiveGroups
-      .filter((group) => group.geometry === "line")
-      .flatMap((group) => buildRouteSegments(groupGeojsonCache[group.id]));
-    return segments.length > 0 ? segments : null;
-  }, [isDot3, loadedActiveGroups.map((group) => group.id).join("|"), groupGeojsonCache]);
-
   // Mỗi file là một tuyến đường / một phường-xã → đếm theo số file, không theo số đoạn.
   const groupObjectCounts = React.useMemo(() => {
     const counts: Record<string, number> = {};
@@ -675,20 +658,11 @@ export function CameraMapPage() {
     return () => cancelAnimationFrame(frame);
   }, [data, groupGeojsonCache, activeGroups, groupLabelPoints]);
 
-  // "Khảo sát đợt 2": mọi camera.
-  // "Khảo sát đợt 3": camera trong phường/xã được tích HOẶC cách tuyến đường được tích ≤ ROUTE_BUFFER_METERS.
+  // Mỗi đợt khảo sát có dữ liệu riêng (properties.batch). Không có batch → đợt 2.
   const areaFilteredFeatures = React.useMemo(() => {
-    const features = data?.features ?? [];
-    if (!isDot3) return features;
-    if (!groupPolygonIndex && !groupRouteSegments) return [];
-    return features.filter((feature: any) => {
-      const coordinates = feature.geometry?.coordinates;
-      if (!Array.isArray(coordinates)) return false;
-      const point = coordinates as [number, number];
-      if (groupPolygonIndex && isPointInPolygonIndex(point, groupPolygonIndex)) return true;
-      return Boolean(groupRouteSegments && isPointNearRoute(point, groupRouteSegments, ROUTE_BUFFER_METERS));
-    });
-  }, [data, isDot3, groupPolygonIndex, groupRouteSegments]);
+    const batch = isDot3 ? "Đợt 3" : "Đợt 2";
+    return (data?.features ?? []).filter((feature: any) => (feature.properties?.batch ?? "Đợt 2") === batch);
+  }, [data, isDot3]);
 
   const filteredGeojson = React.useMemo(() => {
     if (!data) return null;
@@ -798,7 +772,7 @@ export function CameraMapPage() {
       <SidebarSection
         icon={ClipboardListIcon}
         title="Đợt khảo sát"
-        description={isDot3 ? `Camera trong phường/xã hoặc cách tuyến đường tối đa ${ROUTE_BUFFER_METERS} m` : undefined}
+        description={isDot3 ? "Chỉ hiển thị camera của đợt khảo sát 3" : undefined}
         extra={isDot3 && isLoadingGroup ? <Spin size="small" /> : undefined}
       >
         <Segmented<SurveyMode>
@@ -837,7 +811,7 @@ export function CameraMapPage() {
         <div className="flex flex-col">
           {stats.length === 0 && (
             <Typography.Text type="secondary" className="text-xs">
-              {isDot3 ? "Chọn ít nhất một tuyến đường hoặc phường/xã ở trên" : "Chưa có dữ liệu camera"}
+              Chưa có dữ liệu camera
             </Typography.Text>
           )}
           {stats.map(([type, count]) => (
