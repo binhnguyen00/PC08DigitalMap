@@ -1,4 +1,4 @@
-import { Button, Drawer, Empty, Grid, Segmented, Splitter, Typography } from "antd";
+import { Button, Checkbox, Drawer, Empty, Grid, Segmented, Splitter, Typography } from "antd";
 import { useIconHover, type IconHandle } from "@animateicons/react";
 import { GlobeIcon, LayersIcon } from "@animateicons/react/lucide";
 import React from "react";
@@ -12,20 +12,57 @@ export type AnimatedIcon = React.ForwardRefExoticComponent<{ size?: number } & R
 export const SidebarSection = ({
   icon: Icon,
   title,
+  extra,
+  description,
   children,
-}: React.PropsWithChildren<{ icon: AnimatedIcon; title: string }>) => {
+}: React.PropsWithChildren<{ icon: AnimatedIcon; title: string; extra?: React.ReactNode; description?: React.ReactNode }>) => {
   const { ref, triggerProps } = useIconHover();
 
   return (
-    <section className="flex flex-col gap-3" {...triggerProps}>
-      <Typography.Title level={5} className="m-0! flex items-center gap-2">
-        <Icon ref={ref} size={18} />
-        {title}
-      </Typography.Title>
+    <section className="flex flex-col gap-2.5" {...triggerProps}>
+      <div className="flex items-center justify-between gap-2">
+        <Typography.Title level={5} className="m-0! flex items-center gap-2 text-sm!">
+          <Icon ref={ref} size={16} />
+          {title}
+        </Typography.Title>
+        {extra}
+      </div>
+      {description && <Typography.Text type="secondary" className="-mt-1 text-xs">{description}</Typography.Text>}
       {children}
     </section>
   );
 };
+
+/** Một dòng bật/tắt lớp: ô chọn, ký hiệu, tên và số lượng căn phải. */
+export const LayerToggle = ({
+  checked,
+  onChange,
+  count,
+  disabled,
+  ...labelProps
+}: LayerLabelProps & {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  count?: React.ReactNode;
+  disabled?: boolean;
+}) => (
+  <Checkbox
+    checked={checked}
+    disabled={disabled}
+    onChange={(event) => onChange(event.target.checked)}
+    className={cn(
+      "-mx-2 w-[calc(100%+1rem)] rounded-md px-2 py-1 transition-colors hover:bg-slate-100 [&_.ant-checkbox-label]:flex [&_.ant-checkbox-label]:flex-1 [&_.ant-checkbox-label]:min-w-0 [&_.ant-checkbox-label]:items-center [&_.ant-checkbox-label]:justify-between [&_.ant-checkbox-label]:gap-2",
+      !checked && "[&_.ant-checkbox-label]:text-slate-400"
+    )}
+  >
+    <LayerLabel {...labelProps} />
+    {count !== undefined && <span className="shrink-0 text-xs tabular-nums text-slate-500">{count}</span>}
+  </Checkbox>
+);
+
+export const SidebarCount = ({ children }: React.PropsWithChildren) => (
+  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium tabular-nums text-slate-600">{children}</span>
+);
 
 type LayerLabelProps = {
   color: string;
@@ -34,7 +71,7 @@ type LayerLabelProps = {
 };
 
 export const LayerLabel = ({ color, label, shape = "dot" }: LayerLabelProps) => (
-  <span className="inline-flex items-center gap-2">
+  <span className="inline-flex min-w-0 items-center gap-2">
     <span
       className={cn(
         "inline-block shrink-0",
@@ -45,7 +82,7 @@ export const LayerLabel = ({ color, label, shape = "dot" }: LayerLabelProps) => 
       )}
       style={shape === "outline" ? { borderColor: color } : { backgroundColor: color }}
     />
-    {label}
+    <span className="truncate">{label}</span>
   </span>
 );
 
@@ -59,16 +96,19 @@ export type SidebarSearchItem = {
 export const SidebarSearchResults = ({
   items,
   onSelect,
+  scroll = true,
 }: {
   items: SidebarSearchItem[];
   onSelect: (key: string) => void;
+  /** Tự cuộn trong khung cao tối đa; tắt khi danh sách đã nằm trong vùng cuộn của sidebar. */
+  scroll?: boolean;
 }) => {
   if (!items.length) {
     return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Không tìm thấy kết quả" />;
   }
 
   return (
-    <div className="max-h-80 overflow-y-auto">
+    <div className={cn("-mx-2", scroll && "max-h-80 overflow-y-auto")}>
       {items.map((item) => (
         <button
           key={item.key}
@@ -110,15 +150,17 @@ export const BasemapSection = () => {
 /** Sidebar bên trái kéo giãn được trên màn hình lớn, chuyển thành Drawer trên màn hình nhỏ. */
 export const MapSidebarLayout = ({
   sidebar,
+  header,
   footer,
   children,
-}: React.PropsWithChildren<{ sidebar: React.ReactNode; footer?: React.ReactNode }>) => {
+}: React.PropsWithChildren<{ sidebar: React.ReactNode; header?: React.ReactNode; footer?: React.ReactNode }>) => {
   const screens = Grid.useBreakpoint();
   const isCompact = screens.lg === false;
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
   const sidebarWidth = useMapSidebarStore((state) => state.width);
 
   const sidebarContent = <div className="flex flex-col gap-4 p-4">{sidebar}</div>;
+  const sidebarHeader = header && <div className="shrink-0 border-b border-slate-200 p-4">{header}</div>;
 
   if (!isCompact) {
     return (
@@ -127,6 +169,7 @@ export const MapSidebarLayout = ({
         onResizeEnd={(sizes) => useMapSidebarStore.setState({ width: sizes[0] })}
       >
         <Splitter.Panel defaultSize={sidebarWidth} min={240} max={600} className="flex flex-col overflow-hidden! bg-white">
+          {sidebarHeader}
           <div className="flex-1 min-h-0 overflow-y-auto">{sidebarContent}</div>
           {footer && <div className="shrink-0 border-t border-slate-200 p-4">{footer}</div>}
         </Splitter.Panel>
@@ -154,6 +197,7 @@ export const MapSidebarLayout = ({
         styles={{ body: { padding: 0 } }}
         footer={footer}
       >
+        {sidebarHeader}
         {sidebarContent}
       </Drawer>
     </div>

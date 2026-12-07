@@ -1,5 +1,6 @@
-import { App, Button, Checkbox, Divider, Input, Segmented, Spin, Typography } from "antd";
-import { CctvIcon, ClipboardListIcon, FileSpreadsheetIcon, LandmarkIcon, SearchIcon } from "@animateicons/react/lucide";
+import { App, Button, Divider, Input, Segmented, Spin, Typography } from "antd";
+import { CctvIcon, ClipboardListIcon, FileSpreadsheetIcon, LandmarkIcon } from "@animateicons/react/lucide";
+import { CopyIcon, MapPinnedIcon, Search } from "lucide-react";
 import React from "react";
 
 import { CAMERA_SIDEBAR_WIDTH, CameraDetailSidebar, getModalContainer, ISelectedCamera } from "@/components/CameraDetailSidebar";
@@ -16,8 +17,9 @@ import {
 } from "@/components/map";
 import {
   BasemapSection,
-  LayerLabel,
+  LayerToggle,
   MapSidebarLayout,
+  SidebarCount,
   SidebarSearchResults,
   SidebarSection,
 } from "@/components/MapSidebar";
@@ -53,6 +55,7 @@ const TYPE_COLORS: Record<string, string> = {
 const DEFAULT_COLOR = "#f59e0b";
 
 const CAMERA_ZOOM = 16;
+const SEARCH_LIMIT = 50;
 
 // Camera nằm trong bán kính này quanh tuyến đường thì được coi là camera của tuyến.
 const ROUTE_BUFFER_METERS = 200;
@@ -272,7 +275,12 @@ function CameraMapLayers({
         type: "circle",
         source: sourceId,
         paint: {
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 3.5, 15, 4],
+          // Rê chuột vào camera → phóng to để biết đang trỏ vào điểm nào.
+          "circle-radius": [
+            "interpolate", ["linear"], ["zoom"],
+            10, ["case", ["boolean", ["feature-state", "hover"], false], 7, 3.5],
+            15, ["case", ["boolean", ["feature-state", "hover"], false], 8, 4],
+          ],
           "circle-color": [
             "match",
             ["get", "type"],
@@ -284,7 +292,7 @@ function CameraMapLayers({
             TYPE_COLORS["giám sát"],
             DEFAULT_COLOR,
           ],
-          "circle-stroke-width": 1,
+          "circle-stroke-width": ["case", ["boolean", ["feature-state", "hover"], false], 2, 1],
           "circle-stroke-color": "#ffffff",
         },
       });
@@ -300,24 +308,35 @@ function CameraMapLayers({
       }
     };
 
-    const mouseEnterHandler = () => {
+    let hoveredId: string | number | undefined;
+    const setHovered = (id: string | number | undefined) => {
+      if (id === hoveredId) return;
+      if (hoveredId !== undefined && map.getSource(sourceId)) map.setFeatureState({ source: sourceId, id: hoveredId }, { hover: false });
+      hoveredId = id;
+      if (id !== undefined) map.setFeatureState({ source: sourceId, id }, { hover: true });
+    };
+
+    const mouseMoveHandler = (e: maplibregl.MapLayerMouseEvent) => {
       map.getCanvas().style.cursor = "pointer";
+      setHovered(e.features?.[0]?.id);
     };
 
     const mouseLeaveHandler = () => {
       map.getCanvas().style.cursor = "";
+      setHovered(undefined);
     };
 
     map.on("click", layerId, clickHandler);
-    map.on("mouseenter", layerId, mouseEnterHandler);
+    map.on("mousemove", layerId, mouseMoveHandler);
     map.on("mouseleave", layerId, mouseLeaveHandler);
 
     return () => {
       try {
         if (map && map.getStyle() && map.getLayer(layerId)) {
           map.off("click", layerId, clickHandler);
-          map.off("mouseenter", layerId, mouseEnterHandler);
+          map.off("mousemove", layerId, mouseMoveHandler);
           map.off("mouseleave", layerId, mouseLeaveHandler);
+          setHovered(undefined);
         }
       } catch (error) {
         // Ignore errors if map or style is already removed
@@ -326,6 +345,95 @@ function CameraMapLayers({
   }, [map, isLoaded, geojson, onCameraClick]);
 
   return null;
+}
+
+const formatCoordinates = (lat: number, lng: number) => `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+
+/** Chuột phải lên bản đồ → menu sao chép toạ độ tại điểm đó. */
+function MapContextMenu() {
+  const { map } = useMap();
+  const { message } = App.useApp();
+  const [menu, setMenu] = React.useState<{ x: number; y: number; lat: number; lng: number } | null>(null);
+
+  React.useEffect(() => {
+    if (!map) return;
+    const open = (e: maplibregl.MapMouseEvent) => {
+      e.preventDefault();
+      setMenu({ x: e.point.x, y: e.point.y, lat: e.lngLat.lat, lng: e.lngLat.lng });
+    };
+    const close = () => setMenu(null);
+    map.on("contextmenu", open);
+    map.on("movestart", close);
+    map.on("click", close);
+    return () => {
+      map.off("contextmenu", open);
+      map.off("movestart", close);
+      map.off("click", close);
+    };
+  }, [map]);
+
+  React.useEffect(() => {
+    if (!menu) return;
+    const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && setMenu(null);
+    const onPointerDown = (event: PointerEvent) => {
+      if (!(event.target as HTMLElement).closest("[data-map-context-menu]")) setMenu(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [menu]);
+
+  if (!menu || !map) return null;
+
+  const text = formatCoordinates(menu.lat, menu.lng);
+  const container = map.getContainer();
+  // Giữ menu trong khung bản đồ khi chuột phải sát mép phải/dưới.
+  const left = Math.min(menu.x, container.clientWidth - 232);
+  const top = Math.min(menu.y, container.clientHeight - 100);
+
+  const copy = () => {
+    navigator.clipboard
+      .writeText(text)
+      .then(() => message.success(`Đã sao chép toạ độ ${text}`))
+      .catch(() => message.error("Trình duyệt không cho phép sao chép"));
+    setMenu(null);
+  };
+
+  const itemClass =
+    "flex w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 focus-visible:bg-slate-100 focus-visible:outline-none";
+
+  return (
+    <div
+      data-map-context-menu
+      role="menu"
+      className="absolute z-50 w-56 rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
+      style={{ left: Math.max(0, left), top: Math.max(0, top) }}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      <button type="button" role="menuitem" autoFocus className={itemClass} onClick={copy}>
+        <CopyIcon size={15} className="shrink-0 text-slate-500" />
+        <span className="flex min-w-0 flex-col">
+          <span>Sao chép toạ độ</span>
+          <span className="text-xs tabular-nums text-slate-500">{text}</span>
+        </span>
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        className={itemClass}
+        onClick={() => {
+          window.open(`https://www.google.com/maps?q=${menu.lat},${menu.lng}`, "_blank", "noopener,noreferrer");
+          setMenu(null);
+        }}
+      >
+        <MapPinnedIcon size={15} className="shrink-0 text-slate-500" />
+        Mở trong Google Maps
+      </button>
+    </div>
+  );
 }
 
 export function CameraMapPage() {
@@ -626,7 +734,7 @@ export function CameraMapPage() {
           description.toLowerCase().includes(lowerSearch)
         );
       })
-      .slice(0, 20)
+      .slice(0, SEARCH_LIMIT)
       .map((f: any) => ({
         properties: f.properties,
         coordinates: f.geometry.coordinates,
@@ -648,13 +756,51 @@ export function CameraMapPage() {
   const canShowHeadquarters = !isDot3 || Boolean(checkedAreaGroup);
   const visibleStats = stats.filter(([type]) => !hiddenTypes.has(type));
 
-  const sidebar = (
+  const isSearching = searchVal.trim() !== "";
+  const visibleCameraCount = filteredGeojson?.features?.length ?? 0;
+
+  const sidebarHeader = (
+    <Input
+      allowClear
+      size="large"
+      prefix={<Search size={16} className="text-slate-400" />}
+      value={searchVal}
+      onChange={(event) => setSearchVal(event.target.value)}
+      placeholder="Tìm camera theo tên, vị trí, ghi chú"
+    />
+  );
+
+  // Đang tìm: kết quả chiếm toàn bộ sidebar, xoá ô tìm kiếm để quay lại các lớp.
+  const sidebar = isSearching ? (
+    <section className="flex flex-col gap-2">
+      <Typography.Text type="secondary" className="text-xs">
+        {searchResults.length === 0
+          ? "Không có camera khớp trong đợt khảo sát đang xem"
+          : searchResults.length === SEARCH_LIMIT
+            ? `${SEARCH_LIMIT} kết quả đầu tiên, gõ thêm để thu hẹp`
+            : `${searchResults.length} kết quả`}
+      </Typography.Text>
+      {searchResults.length > 0 && (
+        <SidebarSearchResults
+          scroll={false}
+          items={searchResults.map((camera: any, index: number) => ({
+            key: String(index),
+            title: camera.properties.name,
+            subtitle: camera.properties.type ? `Camera ${camera.properties.type}` : undefined,
+            color: TYPE_COLORS[camera.properties.type] || DEFAULT_COLOR,
+          }))}
+          onSelect={(key) => handleCameraSelect(searchResults[Number(key)])}
+        />
+      )}
+    </section>
+  ) : (
     <>
-      <BasemapSection />
-
-      <Divider className="m-0!" />
-
-      <SidebarSection icon={ClipboardListIcon} title="Đợt khảo sát">
+      <SidebarSection
+        icon={ClipboardListIcon}
+        title="Đợt khảo sát"
+        description={isDot3 ? `Camera trong phường/xã hoặc cách tuyến đường tối đa ${ROUTE_BUFFER_METERS} m` : undefined}
+        extra={isDot3 && isLoadingGroup ? <Spin size="small" /> : undefined}
+      >
         <Segmented<SurveyMode>
           block
           value={surveyMode}
@@ -665,85 +811,90 @@ export function CameraMapPage() {
           ]}
         />
         {isDot3 && (
-          <>
-            <Checkbox.Group<string> className="flex flex-col gap-2" value={checkedGroupIds} onChange={setCheckedGroupIds}>
-              {MAP_OBJECT_GROUPS.map((group) => (
-                <Checkbox key={group.id} value={group.id}>
-                  <LayerLabel
-                    shape={group.geometry === "area" ? "outline" : "line"}
-                    color={group.color}
-                    label={group.label}
-                  />
-                </Checkbox>
-              ))}
-            </Checkbox.Group>
-            {isLoadingGroup && <Spin size="small" />}
-          </>
+          <div className="flex flex-col">
+            {MAP_OBJECT_GROUPS.map((group) => (
+              <LayerToggle
+                key={group.id}
+                checked={checkedGroupIds.includes(group.id)}
+                onChange={(checked) =>
+                  setCheckedGroupIds((previous) =>
+                    checked ? [...previous, group.id] : previous.filter((id) => id !== group.id)
+                  )
+                }
+                shape={group.geometry === "area" ? "outline" : "line"}
+                color={group.color}
+                label={group.label}
+                count={groupGeojsonCache[group.id] ? groupObjectCounts[group.id] || 0 : undefined}
+              />
+            ))}
+          </div>
         )}
       </SidebarSection>
 
       <Divider className="m-0!" />
 
-      <SidebarSection icon={LandmarkIcon} title="Địa giới hành chính">
-        <Checkbox
-          checked={showCityBoundary}
-          onChange={(event) => useMapSidebarStore.setState({ showCityBoundary: event.target.checked })}
-        >
-          Thành phố
-        </Checkbox>
-        {!isDot3 && boundaryGroup && (
-          <Checkbox checked={showBoundary} onChange={(event) => setShowBoundary(event.target.checked)}>
-            <LayerLabel
+      <SidebarSection icon={CctvIcon} title="Camera" extra={<SidebarCount>{visibleCameraCount.toLocaleString("vi-VN")}</SidebarCount>}>
+        <div className="flex flex-col">
+          {stats.length === 0 && (
+            <Typography.Text type="secondary" className="text-xs">
+              {isDot3 ? "Chọn ít nhất một tuyến đường hoặc phường/xã ở trên" : "Chưa có dữ liệu camera"}
+            </Typography.Text>
+          )}
+          {stats.map(([type, count]) => (
+            <LayerToggle
+              key={type}
+              checked={!hiddenTypes.has(type)}
+              onChange={(checked) =>
+                setHiddenTypes((previous) => {
+                  const next = new Set(previous);
+                  if (checked) next.delete(type);
+                  else next.add(type);
+                  return next;
+                })
+              }
+              color={TYPE_COLORS[type] || DEFAULT_COLOR}
+              label={`Camera ${type}`}
+              count={count.toLocaleString("vi-VN")}
+            />
+          ))}
+          {canShowHeadquarters && (
+            <LayerToggle
+              checked={showHeadquarters}
+              onChange={setShowHeadquarters}
+              color="#facc15"
+              label={headquarterLabel}
+              count={visibleHeadquarters.length}
+            />
+          )}
+        </div>
+      </SidebarSection>
+
+      <Divider className="m-0!" />
+
+      <SidebarSection icon={LandmarkIcon} title="Ranh giới">
+        <div className="flex flex-col">
+          <LayerToggle
+            checked={showCityBoundary}
+            onChange={(checked) => useMapSidebarStore.setState({ showCityBoundary: checked })}
+            shape="outline"
+            color="#64748b"
+            label="Thành phố Hải Phòng"
+          />
+          {!isDot3 && boundaryGroup && (
+            <LayerToggle
+              checked={showBoundary}
+              onChange={setShowBoundary}
               shape="outline"
               color={boundaryGroup.color}
               label={boundaryGroup.label}
             />
-          </Checkbox>
-        )}
+          )}
+        </div>
       </SidebarSection>
 
       <Divider className="m-0!" />
 
-      <SidebarSection icon={CctvIcon} title="Lớp dữ liệu">
-        <Checkbox.Group<string>
-          className="flex flex-col gap-2"
-          value={stats.filter(([type]) => !hiddenTypes.has(type)).map(([type]) => type)}
-          onChange={(values) => setHiddenTypes(new Set(stats.map(([type]) => type).filter((type) => !values.includes(type))))}
-        >
-          {stats.map(([type]) => (
-            <Checkbox key={type} value={type}>
-              <LayerLabel color={TYPE_COLORS[type] || DEFAULT_COLOR} label={`Camera ${type}`} />
-            </Checkbox>
-          ))}
-        </Checkbox.Group>
-        {canShowHeadquarters && (
-          <Checkbox checked={showHeadquarters} onChange={(event) => setShowHeadquarters(event.target.checked)}>
-            <LayerLabel color="#facc15" label={headquarterLabel} />
-          </Checkbox>
-        )}
-      </SidebarSection>
-
-      <Divider className="m-0!" />
-
-      <SidebarSection icon={SearchIcon} title="Tìm kiếm">
-        <Input.Search
-          allowClear
-          value={searchVal}
-          onChange={(event) => setSearchVal(event.target.value)}
-          placeholder="Tên camera, vị trí, ghi chú..."
-        />
-        {searchVal.trim() && (
-          <SidebarSearchResults
-            items={searchResults.map((camera: any, index: number) => ({
-              key: String(index),
-              title: camera.properties.name,
-              subtitle: camera.properties.type ? `Camera ${camera.properties.type}` : undefined,
-              color: TYPE_COLORS[camera.properties.type] || DEFAULT_COLOR,
-            }))}
-            onSelect={(key) => handleCameraSelect(searchResults[Number(key)])}
-          />
-        )}
-      </SidebarSection>
+      <BasemapSection />
     </>
   );
 
@@ -762,7 +913,7 @@ export function CameraMapPage() {
   );
 
   return (
-    <MapSidebarLayout sidebar={sidebar} footer={sidebarFooter}>
+    <MapSidebarLayout header={sidebarHeader} sidebar={sidebar} footer={sidebarFooter}>
         {(!data || isFetching) && (
           <div className="absolute inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50">
             <Spin
@@ -868,6 +1019,8 @@ export function CameraMapPage() {
             geojson={filteredGeojson}
             onCameraClick={handleCameraSelect}
           />
+
+          <MapContextMenu />
 
           {showHeadquarters && visibleHeadquarters.map((hq) => (
             <MapMarker

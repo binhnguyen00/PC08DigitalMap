@@ -8,6 +8,7 @@ import {
   getEditor,
   ICameraValues,
   LOGIN_URL,
+  parseCoordinatePair,
   saveCamera,
   UnauthenticatedError,
 } from "@/libs/cameraEdit";
@@ -69,6 +70,15 @@ function CameraDetail({
   }, []);
 
   const canEdit = Boolean(editor && original);
+
+  // Dán "vĩ độ, kinh độ" vào một trong hai ô → điền cả hai.
+  const handleCoordinatePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
+    const pair = parseCoordinatePair(event.clipboardData.getData("text"));
+    if (!pair) return;
+    event.preventDefault();
+    form.setFieldsValue(pair);
+    form.validateFields(["latitude", "longitude"]).catch(() => undefined);
+  };
   const isDirty = Boolean(
     original &&
       values &&
@@ -175,7 +185,7 @@ function CameraDetail({
               className="mb-0!"
               rules={[{ required: true, type: "number", min: -90, max: 90, message: "Từ -90 đến 90" }]}
             >
-              <InputNumber controls={false} className="w-full!" />
+              <InputNumber controls={false} className="w-full!" onPaste={handleCoordinatePaste} />
             </Form.Item>
             <Form.Item
               name="longitude"
@@ -183,7 +193,7 @@ function CameraDetail({
               className="mb-0!"
               rules={[{ required: true, type: "number", min: -180, max: 180, message: "Từ -180 đến 180" }]}
             >
-              <InputNumber controls={false} className="w-full!" />
+              <InputNumber controls={false} className="w-full!" onPaste={handleCoordinatePaste} />
             </Form.Item>
           </div>
         </Form>

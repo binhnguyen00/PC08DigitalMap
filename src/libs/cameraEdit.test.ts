@@ -7,6 +7,7 @@ import {
   deleteCamera,
   getCameraValues,
   getEditor,
+  parseCoordinatePair,
   removeCamera,
   saveCamera,
   UnauthenticatedError,
@@ -167,5 +168,18 @@ describe("saving", () => {
     expect(await getEditor()).toBeNull();
     expect(await getEditor()).toBeNull();
     await expect(getEditor()).rejects.toThrow("500");
+  });
+});
+
+describe("parseCoordinatePair", () => {
+  it("reads lat, lng pairs copied from the map or Google Maps", () => {
+    expect(parseCoordinatePair("20.855125, 106.65508")).toEqual({ latitude: 20.855125, longitude: 106.65508 });
+    expect(parseCoordinatePair(" 20.8551 106.6550 ")).toEqual({ latitude: 20.8551, longitude: 106.655 });
+  });
+
+  it("rejects single numbers and out-of-range values", () => {
+    expect(parseCoordinatePair("20.855125")).toBeNull();
+    expect(parseCoordinatePair("106.65, 20.85")).toBeNull();
+    expect(parseCoordinatePair("abc, def")).toBeNull();
   });
 });

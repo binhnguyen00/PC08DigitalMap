@@ -112,3 +112,13 @@ export async function getEditor(): Promise<string | null> {
   if (!response.ok) throw new Error(`Failed to check session (${response.status})`);
   return (await response.json()).email;
 }
+
+/** Đọc cặp "vĩ độ, kinh độ" (định dạng sao chép từ bản đồ hoặc Google Maps). */
+export function parseCoordinatePair(text: string): { latitude: number; longitude: number } | null {
+  const match = text.trim().match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/);
+  if (!match) return null;
+  const latitude = Number(match[1]);
+  const longitude = Number(match[2]);
+  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+  return { latitude, longitude };
+}
