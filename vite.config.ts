@@ -1,11 +1,17 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import type { Plugin } from "vite";
 
 const DATA_ROOT = path.resolve(process.cwd(), "data");
+const CAMERA_KEY = "Camera/cameras.geojson";
+const CAMERA_FILE = path.join(DATA_ROOT, CAMERA_KEY);
+const MAX_BODY_BYTES = 10 * 1024 * 1024;
 const MANIFEST_ID = "virtual:data-manifest";
+
+const etagOf = (content: Buffer) => `"${crypto.createHash("sha1").update(content).digest("hex")}"`;
 
 function listDataFiles(dir = DATA_ROOT, prefix = ""): string[] {
   if (!fs.existsSync(dir)) return [];
@@ -48,7 +54,42 @@ function dataPlugin(): Plugin {
         const file = path.join(DATA_ROOT, rel);
         if (!file.startsWith(DATA_ROOT + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return next();
         res.setHeader("Content-Type", "application/json; charset=utf-8");
+        if (file === CAMERA_FILE) {
+          const content = fs.readFileSync(file);
+          res.setHeader("ETag", etagOf(content));
+          res.setHeader("Cache-Control", "no-cache");
+          return res.end(content);
+        }
         fs.createReadStream(file).pipe(res);
+      });
+
+      // Dev: API chỉnh sửa camera, ghi vào data/ local, không cần đăng nhập. Production: worker/api.ts.
+      server.middlewares.use("/api", (req, res) => {
+        const url = new URL(req.url || "/", "http://localhost");
+        const send = (status: number, body: unknown) => {
+          res.statusCode = status;
+          res.setHeader("Content-Type", "application/json; charset=utf-8");
+          res.end(JSON.stringify(body));
+        };
+        if (req.method === "GET" && url.pathname === "/me") return send(200, { email: "dev@local" });
+        if (req.method === "GET" && url.pathname === "/login") {
+          res.statusCode = 302;
+          res.setHeader("Location", "/cameras");
+          return res.end();
+        }
+        if (req.method !== "PUT" || url.pathname !== `/data/${CAMERA_KEY}`) return send(404, { error: "Not Found" });
+
+        const chunks: Buffer[] = [];
+        req.on("data", (chunk) => chunks.push(chunk));
+        req.on("end", () => {
+          const body = Buffer.concat(chunks);
+          const ifMatch = req.headers["if-match"];
+          if (!ifMatch) return send(428, { error: "If-Match required" });
+          if (body.byteLength > MAX_BODY_BYTES) return send(413, { error: "Payload Too Large" });
+          if (ifMatch !== etagOf(fs.readFileSync(CAMERA_FILE))) return send(412, { error: "Data changed" });
+          fs.writeFileSync(CAMERA_FILE, body);
+          send(200, { etag: etagOf(body) });
+        });
       });
     },
   };
