@@ -71,6 +71,7 @@ const DOT3_TYPE_LABELS: Record<string, string> = {
 const DEFAULT_COLOR = "#f59e0b";
 
 const CAMERA_ZOOM = 16;
+const SHOW_LEGEND = false;
 const SEARCH_LIMIT = 50;
 
 // Camera nằm trong bán kính này quanh tuyến đường thì được coi là camera của tuyến.
@@ -1266,8 +1267,8 @@ export function CameraMapPage() {
             }}
           />
 
-          {/* Legend Panel at bottom-right */}
-          <div
+          {/* Legend Panel at bottom-right (đang ẩn: đổi SHOW_LEGEND thành true để hiện lại) */}
+          {SHOW_LEGEND && <div
             data-export-overlay="legend"
             data-legend-collapsed={!isLegendOpen}
             className={cn(
@@ -1351,7 +1352,7 @@ export function CameraMapPage() {
                 )}
               </>
             )}
-          </div>
+          </div>}
         </Map>
     </MapSidebarLayout>
   );
