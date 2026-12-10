@@ -256,6 +256,25 @@ function CameraMapLayers({
   return null;
 }
 
+const HQ_LABEL_MIN_ZOOM = 13;
+
+function ZoomWatcher({ onZoomChange }: { onZoomChange: (zoom: number) => void }) {
+  const { map, isLoaded } = useMap();
+
+  React.useEffect(() => {
+    if (!isLoaded) return;
+    if (!map) return;
+    const zoomHandler = () => onZoomChange(map.getZoom());
+    zoomHandler();
+    map.on("zoom", zoomHandler);
+    return () => {
+      map.off("zoom", zoomHandler);
+    };
+  }, [map, isLoaded, onZoomChange]);
+
+  return null;
+}
+
 export function CameraMapPage() {
   const mapRef = React.useRef<MapRef>(null);
   const [data, setData] = React.useState<any>(null);
@@ -270,6 +289,11 @@ export function CameraMapPage() {
   const [selectedDiaBan, setSelectedDiaBan] = React.useState<string | null>(null);
   const [diaBanBoundary, setDiaBanBoundary] = React.useState<any>(null);
   const [isLoadingDiaBan, setIsLoadingDiaBan] = React.useState(false);
+  const [showHqLabels, setShowHqLabels] = React.useState(false);
+
+  const handleZoomChange = React.useCallback((zoom: number) => {
+    setShowHqLabels(zoom >= HQ_LABEL_MIN_ZOOM);
+  }, []);
 
   React.useEffect(() => {
     fetchCamerasGeoJson()
@@ -481,6 +505,8 @@ export function CameraMapPage() {
             />
           )}
 
+          <ZoomWatcher onZoomChange={handleZoomChange} />
+
           <CameraMapLayers
             geojson={filteredGeojson}
             onCameraClick={handleCameraSelect}
@@ -498,16 +524,18 @@ export function CameraMapPage() {
               }}
             >
               <MarkerContent className="z-30 pointer-events-auto">
-                <div className="flex flex-col items-center justify-center cursor-pointer group">
+                <div className="flex flex-col items-center justify-center cursor-pointer group" title={hq.name}>
                   <svg viewBox="0 0 24 24" className="w-6 h-6 transition-transform group-hover:scale-125">
                     <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#78350f" strokeWidth="1.2" strokeLinejoin="round" />
                   </svg>
-                  <span
-                    className="mt-0.5 text-[9px] font-bold text-white whitespace-nowrap max-w-20 truncate"
-                    style={{ textShadow: "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000" }}
-                  >
-                    {hq.name}
-                  </span>
+                  {showHqLabels && (
+                    <span
+                      className="mt-0.5 text-[9px] font-bold text-white whitespace-nowrap max-w-20 truncate"
+                      style={{ textShadow: "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000" }}
+                    >
+                      {hq.name}
+                    </span>
+                  )}
                 </div>
               </MarkerContent>
             </MapMarker>
