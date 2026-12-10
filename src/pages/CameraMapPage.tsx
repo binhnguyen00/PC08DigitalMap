@@ -22,6 +22,7 @@ import {
   IHeadquarter,
   SATELLITE_MAP_STYLE,
 } from "@/libs/cdn";
+import { cn } from "@/libs/tailwind";
 
 import {
   EnvironmentOutlined,
@@ -29,10 +30,20 @@ import {
 } from "@ant-design/icons";
 
 const TYPE_COLORS: Record<string, string> = {
-  "tốc độ": "#ef4444",
-  "AI": "#3b82f6",
-  "giám sát": "#10b981",
+  "AI": "#ef4444",
+  "Quan sát": "#3b82f6",
+  "Tốc độ": "#f97316",
+  "PTZ": "#a855f7",
 };
+
+const TYPE_LABELS: Record<string, string> = {
+  "AI": "Camera AI phạt nguội",
+  "Quan sát": "Camera quan sát cố định",
+  "Tốc độ": "Camera tốc độ",
+  "PTZ": "Camera PTZ",
+};
+
+const TYPE_ORDER = ["AI", "Quan sát", "Tốc độ", "PTZ"];
 
 const DEFAULT_COLOR = "#f59e0b";
 const HQ_COLOR = "#a855f7";
@@ -146,20 +157,22 @@ function CameraMapLayers({
         type: "circle",
         source: sourceId,
         paint: {
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 3.5, 15, 4],
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 6],
           "circle-color": [
             "match",
             ["get", "type"],
-            "tốc độ",
-            TYPE_COLORS["tốc độ"],
             "AI",
             TYPE_COLORS["AI"],
-            "giám sát",
-            TYPE_COLORS["giám sát"],
+            "Quan sát",
+            TYPE_COLORS["Quan sát"],
+            "Tốc độ",
+            TYPE_COLORS["Tốc độ"],
+            "PTZ",
+            TYPE_COLORS["PTZ"],
             DEFAULT_COLOR,
           ],
-          "circle-stroke-width": 1,
-          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": ["case", ["get", "approximate"], 2, 1],
+          "circle-stroke-color": ["case", ["get", "approximate"], "#facc15", "#ffffff"],
         },
       });
     }
@@ -320,10 +333,12 @@ export function CameraMapPage() {
       features = features.filter((f: any) => {
         const name = f.properties.name || "";
         const note = f.properties.note || "";
+        const ward = f.properties.ward || "";
         const description = f.properties.description || "";
         return (
           name.toLowerCase().includes(lowerSearch) ||
           note.toLowerCase().includes(lowerSearch) ||
+          ward.toLowerCase().includes(lowerSearch) ||
           description.toLowerCase().includes(lowerSearch)
         );
       });
@@ -340,10 +355,12 @@ export function CameraMapPage() {
       .filter((f: any) => {
         const name = f.properties.name || "";
         const note = f.properties.note || "";
+        const ward = f.properties.ward || "";
         const description = f.properties.description || "";
         return (
           name.toLowerCase().includes(lowerSearch) ||
           note.toLowerCase().includes(lowerSearch) ||
+          ward.toLowerCase().includes(lowerSearch) ||
           description.toLowerCase().includes(lowerSearch)
         );
       })
@@ -362,7 +379,8 @@ export function CameraMapPage() {
       const type = feature.properties.type || "Khác";
       counts[type] = (counts[type] || 0) + 1;
     }
-    return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const orderedTypes = [...TYPE_ORDER, ...Object.keys(counts).filter((type) => !TYPE_ORDER.includes(type))];
+    return orderedTypes.map((type) => [type, counts[type] || 0] as [string, number]);
   }, [areaFilteredFeatures]);
 
   return (
@@ -569,7 +587,7 @@ export function CameraMapPage() {
                     <span className="text-zinc-400">Loại</span>
                     <Badge
                       status="default"
-                      text={<span className="text-xs text-white! font-semibold">{selectedCamera.properties.type}</span>}
+                      text={<span className="text-xs text-white! font-semibold">{TYPE_LABELS[selectedCamera.properties.type] || selectedCamera.properties.type}</span>}
                       color={TYPE_COLORS[selectedCamera.properties.type] || DEFAULT_COLOR}
                     />
                   </div>
@@ -580,18 +598,34 @@ export function CameraMapPage() {
                   </div>
 
                   <div className="flex justify-between items-start gap-2">
-                    <span className="text-zinc-400 shrink-0">HT. 33 camera cũ</span>
-                    <span className="font-medium text-zinc-100 text-right">{selectedCamera.properties.oldSystem || "-"}</span>
+                    <span className="text-zinc-400 shrink-0">Nhóm vị trí</span>
+                    <span className="font-medium text-zinc-100 text-right">{selectedCamera.properties.group || "-"}</span>
                   </div>
 
                   <div className="flex justify-between items-start gap-2">
-                    <span className="text-zinc-400 shrink-0">Mạng</span>
-                    <span className="font-medium text-zinc-100 text-right">{selectedCamera.properties.network || "-"}</span>
+                    <span className="text-zinc-400 shrink-0">Xã, phường</span>
+                    <span className="font-medium text-zinc-100 text-right">
+                      {selectedCamera.properties.ward || "-"}
+                      {selectedCamera.properties.adminLevel ? ` (${selectedCamera.properties.adminLevel})` : ""}
+                    </span>
                   </div>
 
                   <div className="flex justify-between items-start gap-2">
-                    <span className="text-zinc-400 shrink-0">Điện/Tủ</span>
-                    <span className="font-medium text-zinc-100 text-right">{selectedCamera.properties.power || "-"}</span>
+                    <span className="text-zinc-400 shrink-0">Mã cột dùng chung</span>
+                    <span className="font-medium text-zinc-100 text-right">{selectedCamera.properties.sharedPole || "-"}</span>
+                  </div>
+
+                  <div className="flex justify-between items-start gap-2">
+                    <span className="text-zinc-400 shrink-0">Loại theo khảo sát</span>
+                    <span className="font-medium text-zinc-100 text-right">{selectedCamera.properties.surveyType || "-"}</span>
+                  </div>
+
+                  <div className="flex justify-between items-start gap-2">
+                    <span className="text-zinc-400 shrink-0">Toạ độ</span>
+                    <span className={cn("font-medium text-right", selectedCamera.properties.approximate ? "text-yellow-300" : "text-zinc-100")}>
+                      {selectedCamera.coordinates[1].toFixed(5)}, {selectedCamera.coordinates[0].toFixed(5)}
+                      {selectedCamera.properties.approximate ? " (gần đúng)" : ""}
+                    </span>
                   </div>
 
                   <div className="flex flex-col gap-1">
@@ -600,15 +634,6 @@ export function CameraMapPage() {
                       {selectedCamera.properties.note || "-"}
                     </span>
                   </div>
-
-                  {selectedCamera.properties.description && (
-                    <div className="flex flex-col gap-1">
-                      <span className="text-zinc-400">Mô tả chi tiết</span>
-                      <span className="font-medium text-zinc-300 bg-white/5 p-2 rounded border border-white/5 text-xs leading-relaxed wrap-break-word whitespace-pre-wrap max-h-36 overflow-y-auto">
-                        {selectedCamera.properties.description}
-                      </span>
-                    </div>
-                  )}
 
                   <div className="flex justify-between items-center gap-2 pt-1.5 border-t border-white/10 mt-1">
                     <span className="text-zinc-400">Bản đồ</span>
@@ -706,7 +731,7 @@ export function CameraMapPage() {
                           style={{ backgroundColor: TYPE_COLORS[camera.properties.type] || DEFAULT_COLOR }}
                         />
                         <span className="text-slate-400 text-[10px] uppercase font-semibold">
-                          {camera.properties.type}
+                          {TYPE_LABELS[camera.properties.type] || camera.properties.type}
                         </span>
                       </div>
                     </div>
@@ -733,7 +758,7 @@ export function CameraMapPage() {
                         className="w-3 h-3 rounded-full border border-white/40 shrink-0 shadow-sm transition-opacity"
                         style={{ backgroundColor: color, opacity: visible ? 1 : 0.3 }}
                       />
-                      <span className={`text-[11px] font-medium truncate transition-opacity ${visible ? "text-slate-100" : "text-slate-400"}`}>{type}</span>
+                      <span className={cn("text-[11px] font-medium truncate transition-opacity", visible ? "text-slate-100" : "text-slate-400")}>{TYPE_LABELS[type] || type}</span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <Badge
