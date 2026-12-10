@@ -3,16 +3,26 @@ import {
   type DPIType,
   Format,
   type FormatType,
-  MapGenerator,
+  MapGenerator as BaseMapGenerator,
   MaplibreExportControl,
   PageOrientation,
   type PageOrientationType,
   Size,
   type SizeType,
 } from "@watergis/maplibre-gl-export";
-import type { Map as MaplibreMap } from "maplibre-gl";
+import type { Map as MaplibreMap, StyleSpecification } from "maplibre-gl";
 
-export { DPI, Format, MapGenerator, MaplibreExportControl, PageOrientation, Size };
+import { registerClusterImageHandler } from "@/libs/cameraCluster";
+
+export class MapGenerator extends BaseMapGenerator {
+  protected getRenderedMap(container: HTMLElement, style: StyleSpecification): MaplibreMap {
+    const renderedMap = super.getRenderedMap(container, style);
+    registerClusterImageHandler(renderedMap);
+    return renderedMap;
+  }
+}
+
+export { DPI, Format, MaplibreExportControl, PageOrientation, Size };
 export type { DPIType, FormatType, PageOrientationType, SizeType };
 
 export interface IExportMapOptions {

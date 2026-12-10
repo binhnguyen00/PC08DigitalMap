@@ -23,18 +23,20 @@ import {
   SATELLITE_MAP_STYLE,
 } from "@/libs/cdn";
 import { cn } from "@/libs/tailwind";
+import {
+  CAMERA_CLUSTER_PROPERTIES,
+  CAMERA_TYPE_COLORS,
+  CAMERA_TYPE_ORDER,
+  CLUSTER_IMAGE_EXPRESSION,
+  registerClusterImageHandler,
+} from "@/libs/cameraCluster";
 
 import {
   EnvironmentOutlined,
   SearchOutlined
 } from "@ant-design/icons";
 
-const TYPE_COLORS: Record<string, string> = {
-  "AI": "#ef4444",
-  "Quan sát": "#3b82f6",
-  "Tốc độ": "#f97316",
-  "PTZ": "#a855f7",
-};
+const TYPE_COLORS = CAMERA_TYPE_COLORS;
 
 const TYPE_LABELS: Record<string, string> = {
   "AI": "Camera AI phạt nguội",
@@ -43,7 +45,7 @@ const TYPE_LABELS: Record<string, string> = {
   "PTZ": "Camera PTZ",
 };
 
-const TYPE_ORDER = ["AI", "Quan sát", "Tốc độ", "PTZ"];
+const TYPE_ORDER = CAMERA_TYPE_ORDER;
 
 const DEFAULT_COLOR = "#f59e0b";
 const HQ_COLOR = "#a855f7";
@@ -140,15 +142,35 @@ function CameraMapLayers({
 
     const sourceId = "cameras-source";
     const layerId = "cameras-layer";
+    const clusterLayerId = "cameras-cluster-layer";
+
+    registerClusterImageHandler(map);
 
     if (!map.getSource(sourceId)) {
       map.addSource(sourceId, {
         type: "geojson",
         data: geojson,
-        generateId: true,
+        cluster: true,
+        clusterMaxZoom: 13,
+        clusterRadius: 45,
+        clusterProperties: CAMERA_CLUSTER_PROPERTIES as any,
       });
     } else {
       (map.getSource(sourceId) as maplibregl.GeoJSONSource).setData(geojson);
+    }
+
+    if (!map.getLayer(clusterLayerId)) {
+      map.addLayer({
+        id: clusterLayerId,
+        type: "symbol",
+        source: sourceId,
+        filter: ["has", "point_count"],
+        layout: {
+          "icon-image": CLUSTER_IMAGE_EXPRESSION as any,
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
+        },
+      });
     }
 
     if (!map.getLayer(layerId)) {
@@ -156,6 +178,7 @@ function CameraMapLayers({
         id: layerId,
         type: "circle",
         source: sourceId,
+        filter: ["!", ["has", "point_count"]],
         paint: {
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 6],
           "circle-color": [
@@ -195,9 +218,24 @@ function CameraMapLayers({
       map.getCanvas().style.cursor = "";
     };
 
+    const clusterClickHandler = async (e: any) => {
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const source = map.getSource(sourceId) as maplibregl.GeoJSONSource;
+      const expansionZoom = await source.getClusterExpansionZoom(feature.properties.cluster_id);
+      map.easeTo({
+        center: feature.geometry.coordinates,
+        zoom: Math.min(expansionZoom, 14),
+        duration: 600,
+      });
+    };
+
     map.on("click", layerId, clickHandler);
     map.on("mouseenter", layerId, mouseEnterHandler);
     map.on("mouseleave", layerId, mouseLeaveHandler);
+    map.on("click", clusterLayerId, clusterClickHandler);
+    map.on("mouseenter", clusterLayerId, mouseEnterHandler);
+    map.on("mouseleave", clusterLayerId, mouseLeaveHandler);
 
     return () => {
       try {
@@ -205,6 +243,9 @@ function CameraMapLayers({
           map.off("click", layerId, clickHandler);
           map.off("mouseenter", layerId, mouseEnterHandler);
           map.off("mouseleave", layerId, mouseLeaveHandler);
+          map.off("click", clusterLayerId, clusterClickHandler);
+          map.off("mouseenter", clusterLayerId, mouseEnterHandler);
+          map.off("mouseleave", clusterLayerId, mouseLeaveHandler);
         }
       } catch (error) {
         // Ignore errors if map or style is already removed
@@ -822,6 +863,14 @@ export function CameraMapPage() {
                     style={{ backgroundColor: showHeadquarters ? HQ_COLOR : undefined }}
                   />
                 </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <div
+                  className="w-3 h-3 rounded-full shrink-0 shadow-sm"
+                  style={{ background: `conic-gradient(${TYPE_COLORS["AI"]} 0 30%, ${TYPE_COLORS["Quan sát"]} 30% 80%, ${TYPE_COLORS["Tốc độ"]} 80% 90%, ${TYPE_COLORS["PTZ"]} 90% 100%)` }}
+                />
+                <span className="text-[11px] font-medium text-slate-300 truncate">Cụm điểm: màu theo tỷ lệ loại camera</span>
               </div>
 
               <div className="flex items-center justify-between border-t border-white/10 pt-2 mt-1">
