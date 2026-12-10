@@ -1293,10 +1293,6 @@ export function CameraMapPage() {
                       </svg>
                       <span className="text-[11px] leading-snug text-slate-400">Cụm camera: số ở giữa là tổng, vòng màu theo tỷ lệ từng loại</span>
                     </div>
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-slate-500 ring-2 ring-yellow-400" />
-                      <span className="text-[11px] leading-snug text-slate-400">Viền vàng: toạ độ gần đúng</span>
-                    </div>
                   </div>
                 )}
               </>
