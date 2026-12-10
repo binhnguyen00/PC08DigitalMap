@@ -1,4 +1,4 @@
-import { Badge, ConfigProvider, Input, Select, Spin, Typography } from "antd";
+import { Badge, ConfigProvider, Input, Select, Spin, Switch, Typography } from "antd";
 import React from "react";
 
 import {
@@ -809,7 +809,7 @@ export function CameraMapPage() {
             </div>
           </div>
 
-          <div className="absolute bottom-4 right-4 z-20 w-64 rounded-lg border border-white/10 bg-slate-950/85 backdrop-blur-sm text-slate-200 select-none">
+          <div className="absolute bottom-4 right-4 z-20 w-72 rounded-lg border border-white/10 bg-slate-950/85 backdrop-blur-sm text-slate-200 select-none">
             <div className="flex items-baseline justify-between px-3 pt-2.5 pb-2 border-b border-white/10">
               <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Chú giải</span>
               <span className="text-[11px] text-slate-400">
@@ -821,42 +821,43 @@ export function CameraMapPage() {
               {stats.map(([type, count]) => {
                 const visible = !hiddenTypes.has(type);
                 return (
-                  <button
-                    key={type}
-                    type="button"
-                    title={visible ? "Bấm để ẩn" : "Bấm để hiện"}
-                    onClick={() => {
-                      setHiddenTypes((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(type)) next.delete(type);
-                        else next.add(type);
-                        return next;
-                      });
-                    }}
-                    className={cn("flex items-center gap-2.5 px-3 py-1.5 text-left hover:bg-white/5 cursor-pointer", visible ? "opacity-100" : "opacity-40")}
-                  >
+                  <div key={type} className="flex items-center gap-2.5 px-3 py-1.5">
                     <span
-                      className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-white"
+                      className={cn("w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-white", visible ? "opacity-100" : "opacity-40")}
                       style={{ backgroundColor: TYPE_COLORS[type] || DEFAULT_COLOR }}
                     />
-                    <span className={cn("flex-1 text-xs truncate", visible ? "" : "line-through")}>{TYPE_LABELS[type] || type}</span>
-                    <span className="text-xs tabular-nums text-slate-400">{count}</span>
-                  </button>
+                    <span className={cn("flex-1 text-xs truncate", visible ? "text-slate-200" : "text-slate-500")}>{TYPE_LABELS[type] || type}</span>
+                    <span className={cn("text-xs tabular-nums", visible ? "text-slate-400" : "text-slate-600")}>{count}</span>
+                    <Switch
+                      size="small"
+                      checked={visible}
+                      onChange={(checked) => {
+                        setHiddenTypes((prev) => {
+                          const next = new Set(prev);
+                          if (checked) next.delete(type);
+                          else next.add(type);
+                          return next;
+                        });
+                      }}
+                      style={{ backgroundColor: visible ? TYPE_COLORS[type] || DEFAULT_COLOR : "rgba(255,255,255,0.2)" }}
+                    />
+                  </div>
                 );
               })}
 
-              <button
-                type="button"
-                title={showHeadquarters ? "Bấm để ẩn" : "Bấm để hiện"}
-                onClick={() => setShowHeadquarters(!showHeadquarters)}
-                className={cn("flex items-center gap-2.5 px-3 py-1.5 text-left hover:bg-white/5 cursor-pointer", showHeadquarters ? "opacity-100" : "opacity-40")}
-              >
-                <svg viewBox="0 0 24 24" className="w-3 h-3 shrink-0 -mx-px">
+              <div className="flex items-center gap-2.5 px-3 py-1.5">
+                <svg viewBox="0 0 24 24" className={cn("w-3 h-3 shrink-0 -mx-px", showHeadquarters ? "opacity-100" : "opacity-40")}>
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#78350f" strokeWidth="1.2" strokeLinejoin="round" />
                 </svg>
-                <span className={cn("flex-1 text-xs truncate", showHeadquarters ? "" : "line-through")}>Trụ sở</span>
-                <span className="text-xs tabular-nums text-slate-400">{headquarters.length}</span>
-              </button>
+                <span className={cn("flex-1 text-xs truncate", showHeadquarters ? "text-slate-200" : "text-slate-500")}>Trụ sở</span>
+                <span className={cn("text-xs tabular-nums", showHeadquarters ? "text-slate-400" : "text-slate-600")}>{headquarters.length}</span>
+                <Switch
+                  size="small"
+                  checked={showHeadquarters}
+                  onChange={setShowHeadquarters}
+                  style={{ backgroundColor: showHeadquarters ? "#eab308" : "rgba(255,255,255,0.2)" }}
+                />
+              </div>
             </div>
 
             <div className="flex items-center gap-2.5 px-3 py-2 border-t border-white/10">
