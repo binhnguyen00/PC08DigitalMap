@@ -35,6 +35,11 @@ export const getModalContainer = () => (document.fullscreenElement as HTMLElemen
 const READONLY_FIELDS = [
   ["type", "Loại"],
   ["direction", "Hướng"],
+  ["group", "Nhóm vị trí"],
+  ["ward", "Xã, phường"],
+  ["adminLevel", "Loại ĐVHC"],
+  ["sharedPole", "Mã cột dùng chung"],
+  ["surveyType", "Loại theo khảo sát"],
   ["oldSystem", "HT. 33 camera cũ"],
   ["network", "Mạng"],
   ["power", "Điện/Tủ"],
@@ -204,7 +209,7 @@ function CameraDetail({
           column={1}
           size="small"
           bordered
-          items={READONLY_FIELDS.map(([key, label]) => ({
+          items={READONLY_FIELDS.filter(([key]) => key in camera.properties).map(([key, label]) => ({
             key,
             label,
             children: <span className="whitespace-pre-wrap wrap-anywhere">{camera.properties[key] || "-"}</span>,

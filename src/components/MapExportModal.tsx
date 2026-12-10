@@ -11,10 +11,10 @@ import {
   type DPIType,
   Format,
   type FormatType,
-  MapGenerator,
   PrintableAreaManager,
   type SizeType,
 } from "@watergis/maplibre-gl-export";
+import { MapGenerator } from "@/libs/mapExport";
 import { Button, Checkbox, Modal, Radio, Select, Typography, message } from "antd";
 import { toPng } from "html-to-image";
 import type { Map as MaplibreMap } from "maplibre-gl";

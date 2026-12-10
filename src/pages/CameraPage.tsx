@@ -45,11 +45,26 @@ import {
   UpOutlined,
 } from "@ant-design/icons";
 import { cn } from "@/libs/tailwind";
+import {
+  CAMERA_CLUSTER_PROPERTIES,
+  CAMERA_TYPE_COLORS,
+  CAMERA_TYPE_ORDER,
+  CLUSTER_IMAGE_EXPRESSION,
+  registerClusterImageHandler,
+} from "@/libs/cameraCluster";
 
-const TYPE_COLORS: Record<string, string> = {
+// Đợt 2 giữ bảng màu cũ; Đợt 3 (Phương án 2) dùng 4 loại AI / Quan sát / Tốc độ / PTZ.
+const DOT2_TYPE_COLORS: Record<string, string> = {
   "tốc độ": "#ef4444",
   "AI": "#3b82f6",
   "giám sát": "#10b981",
+};
+
+const DOT3_TYPE_LABELS: Record<string, string> = {
+  "AI": "Camera AI phạt nguội",
+  "Quan sát": "Camera quan sát cố định",
+  "Tốc độ": "Camera tốc độ",
+  "PTZ": "Camera PTZ",
 };
 
 const DEFAULT_COLOR = "#f59e0b";
@@ -243,12 +258,17 @@ function getGeoJSONBounds(geojson: any): [[number, number], [number, number]] | 
 
 function CameraMapLayers({
   geojson,
+  typeColors,
+  clustered,
   onCameraClick,
 }: {
   geojson: any;
+  typeColors: Record<string, string>;
+  clustered: boolean;
   onCameraClick: (camera: any) => void;
 }) {
   const { map, isLoaded } = useMap();
+  const clusteredRef = React.useRef<boolean | null>(null);
 
   React.useEffect(() => {
     if (!isLoaded) return;
@@ -257,22 +277,65 @@ function CameraMapLayers({
 
     const sourceId = "cameras-source";
     const layerId = "cameras-layer";
+    const clusterLayerId = "cameras-cluster-layer";
+
+    registerClusterImageHandler(map);
+
+    // Bật/tắt gom cụm phải tạo lại source.
+    if (map.getSource(sourceId) && clusteredRef.current !== clustered) {
+      if (map.getLayer(clusterLayerId)) map.removeLayer(clusterLayerId);
+      if (map.getLayer(layerId)) map.removeLayer(layerId);
+      map.removeSource(sourceId);
+    }
+    clusteredRef.current = clustered;
 
     if (!map.getSource(sourceId)) {
-      map.addSource(sourceId, {
-        type: "geojson",
-        data: geojson,
-        generateId: true,
-      });
+      map.addSource(sourceId, clustered
+        ? {
+            type: "geojson",
+            data: geojson,
+            promoteId: "id",
+            cluster: true,
+            clusterMaxZoom: 13,
+            clusterRadius: 45,
+            clusterProperties: CAMERA_CLUSTER_PROPERTIES as any,
+          }
+        : {
+            type: "geojson",
+            data: geojson,
+            generateId: true,
+          });
     } else {
       (map.getSource(sourceId) as maplibregl.GeoJSONSource).setData(geojson);
     }
+
+    if (clustered && !map.getLayer(clusterLayerId)) {
+      map.addLayer({
+        id: clusterLayerId,
+        type: "symbol",
+        source: sourceId,
+        filter: ["has", "point_count"],
+        layout: {
+          "icon-image": CLUSTER_IMAGE_EXPRESSION as any,
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
+        },
+      });
+    }
+
+    const colorExpression = [
+      "match",
+      ["get", "type"],
+      ...Object.entries(typeColors).flat(),
+      DEFAULT_COLOR,
+    ] as any;
 
     if (!map.getLayer(layerId)) {
       map.addLayer({
         id: layerId,
         type: "circle",
         source: sourceId,
+        filter: ["!", ["has", "point_count"]],
         paint: {
           // Rê chuột vào camera → phóng to để biết đang trỏ vào điểm nào.
           "circle-radius": [
@@ -280,21 +343,14 @@ function CameraMapLayers({
             10, ["case", ["boolean", ["feature-state", "hover"], false], 9, 6],
             15, ["case", ["boolean", ["feature-state", "hover"], false], 12, 9],
           ],
-          "circle-color": [
-            "match",
-            ["get", "type"],
-            "tốc độ",
-            TYPE_COLORS["tốc độ"],
-            "AI",
-            TYPE_COLORS["AI"],
-            "giám sát",
-            TYPE_COLORS["giám sát"],
-            DEFAULT_COLOR,
-          ],
+          "circle-color": colorExpression,
           "circle-stroke-width": ["case", ["boolean", ["feature-state", "hover"], false], 2.5, 1.5],
-          "circle-stroke-color": "#ffffff",
+          // Toạ độ gần đúng (chưa khảo sát chính xác) → viền vàng.
+          "circle-stroke-color": ["case", ["boolean", ["get", "approximate"], false], "#facc15", "#ffffff"],
         },
       });
+    } else {
+      map.setPaintProperty(layerId, "circle-color", colorExpression);
     }
 
     const clickHandler = (e: any) => {
@@ -305,6 +361,14 @@ function CameraMapLayers({
           coordinates: feature.geometry.coordinates,
         });
       }
+    };
+
+    const clusterClickHandler = async (e: any) => {
+      const feature = e.features?.[0];
+      if (!feature) return;
+      const source = map.getSource(sourceId) as maplibregl.GeoJSONSource;
+      const expansionZoom = await source.getClusterExpansionZoom(feature.properties.cluster_id);
+      map.easeTo({ center: feature.geometry.coordinates, zoom: Math.min(expansionZoom, 14), duration: 600 });
     };
 
     let hoveredId: string | number | undefined;
@@ -325,23 +389,37 @@ function CameraMapLayers({
       setHovered(undefined);
     };
 
+    const clusterEnterHandler = () => {
+      map.getCanvas().style.cursor = "pointer";
+    };
+
+    const clusterLeaveHandler = () => {
+      map.getCanvas().style.cursor = "";
+    };
+
     map.on("click", layerId, clickHandler);
     map.on("mousemove", layerId, mouseMoveHandler);
     map.on("mouseleave", layerId, mouseLeaveHandler);
+    map.on("click", clusterLayerId, clusterClickHandler);
+    map.on("mouseenter", clusterLayerId, clusterEnterHandler);
+    map.on("mouseleave", clusterLayerId, clusterLeaveHandler);
 
     return () => {
       try {
-        if (map && map.getStyle() && map.getLayer(layerId)) {
+        if (map && map.getStyle()) {
           map.off("click", layerId, clickHandler);
           map.off("mousemove", layerId, mouseMoveHandler);
           map.off("mouseleave", layerId, mouseLeaveHandler);
+          map.off("click", clusterLayerId, clusterClickHandler);
+          map.off("mouseenter", clusterLayerId, clusterEnterHandler);
+          map.off("mouseleave", clusterLayerId, clusterLeaveHandler);
           setHovered(undefined);
         }
       } catch (error) {
         // Ignore errors if map or style is already removed
       }
     };
-  }, [map, isLoaded, geojson, onCameraClick]);
+  }, [map, isLoaded, geojson, typeColors, clustered, onCameraClick]);
 
   return null;
 }
@@ -488,6 +566,8 @@ export function CameraMapPage() {
   }, []);
 
   const isDot3 = surveyMode === "dot3";
+  const typeColors = isDot3 ? CAMERA_TYPE_COLORS : DOT2_TYPE_COLORS;
+  const getTypeLabel = (type: string) => (isDot3 && DOT3_TYPE_LABELS[type]) || `Camera ${type}`;
   // Nhóm vùng dùng cho công tắc địa giới ở "Khảo sát đợt 2" (chỉ vẽ, không lọc camera).
   const boundaryGroup = MAP_OBJECT_GROUPS.find((group) => group.geometry === "area") ?? null;
   const activeGroups = React.useMemo(() => {
@@ -653,6 +733,7 @@ export function CameraMapPage() {
   React.useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const map = mapRef.current;
+      if (map?.getLayer("cameras-cluster-layer")) map.moveLayer("cameras-cluster-layer");
       if (map?.getLayer("cameras-layer")) map.moveLayer("cameras-layer");
     });
     return () => cancelAnimationFrame(frame);
@@ -723,8 +804,10 @@ export function CameraMapPage() {
       const type = feature.properties.type || "Khác";
       counts[type] = (counts[type] || 0) + 1;
     }
-    return Object.entries(counts).sort((a, b) => b[1] - a[1]);
-  }, [areaFilteredFeatures]);
+    if (!isDot3) return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const orderedTypes = [...CAMERA_TYPE_ORDER, ...Object.keys(counts).filter((type) => !CAMERA_TYPE_ORDER.includes(type))];
+    return orderedTypes.filter((type) => counts[type]).map((type) => [type, counts[type]] as [string, number]);
+  }, [areaFilteredFeatures, isDot3]);
 
   const headquarterLabel = isDot3 ? "Trụ sở công an" : "Trụ sở";
   const canShowHeadquarters = !isDot3 || Boolean(checkedAreaGroup);
@@ -760,8 +843,8 @@ export function CameraMapPage() {
           items={searchResults.map((camera: any, index: number) => ({
             key: String(index),
             title: camera.properties.name,
-            subtitle: camera.properties.type ? `Camera ${camera.properties.type}` : undefined,
-            color: TYPE_COLORS[camera.properties.type] || DEFAULT_COLOR,
+            subtitle: camera.properties.type ? getTypeLabel(camera.properties.type) : undefined,
+            color: typeColors[camera.properties.type] || DEFAULT_COLOR,
           }))}
           onSelect={(key) => handleCameraSelect(searchResults[Number(key)])}
         />
@@ -826,8 +909,8 @@ export function CameraMapPage() {
                   return next;
                 })
               }
-              color={TYPE_COLORS[type] || DEFAULT_COLOR}
-              label={`Camera ${type}`}
+              color={typeColors[type] || DEFAULT_COLOR}
+              label={getTypeLabel(type)}
               count={count.toLocaleString("vi-VN")}
             />
           ))}
@@ -991,6 +1074,8 @@ export function CameraMapPage() {
 
           <CameraMapLayers
             geojson={filteredGeojson}
+            typeColors={typeColors}
+            clustered={isDot3}
             onCameraClick={handleCameraSelect}
           />
 
@@ -1132,82 +1217,89 @@ export function CameraMapPage() {
             data-export-overlay="legend"
             data-legend-collapsed={!isLegendOpen}
             className={cn(
-              "absolute bottom-4 right-4 z-20 bg-black/50 text-white backdrop-blur-md border border-white/15 shadow-2xl rounded-xl text-xs font-sans leading-relaxed select-none transition-all duration-300",
+              "absolute bottom-4 right-4 z-20 rounded-lg border border-white/10 bg-slate-950/85 backdrop-blur-sm text-slate-200 select-none transition-all duration-300",
               selectedCamera && "lg:right-99",
-              isLegendOpen ? "w-72 p-4" : "w-auto px-3 py-1.5 cursor-pointer hover:bg-black/75"
+              isLegendOpen ? "w-72" : "w-auto cursor-pointer hover:bg-slate-900"
             )}
             onClick={!isLegendOpen ? () => setIsLegendOpen(true) : undefined}
           >
-            <div
-              className={cn(
-                "flex items-center justify-between font-bold text-xs uppercase tracking-wider text-white",
-                isLegendOpen && "border-b border-white/20 pb-1.5 mb-2.5"
-              )}
-            >
-              <div className="flex items-center gap-1.5">
-                <span>CHÚ GIẢI</span>
-              </div>
-              <button
-                type="button"
-                data-legend-toggle="true"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  setIsLegendOpen((previous) => !previous);
-                }}
-                className="text-slate-300 hover:text-white p-0.5 rounded transition-colors ml-2 cursor-pointer"
-                title={isLegendOpen ? "Thu gọn" : "Mở rộng"}
-              >
-                {isLegendOpen ? <DownOutlined className="text-[10px]" /> : <UpOutlined className="text-[10px]" />}
-              </button>
-            </div>
-            {isLegendOpen && (
-              <div className="flex flex-col gap-2">
-                {visibleStats.map(([type, count]) => (
-                  <div key={type} className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 truncate">
-                      <div
-                        className="w-3 h-3 rounded-full border border-white/40 shrink-0 shadow-sm"
-                        style={{ backgroundColor: TYPE_COLORS[type] || DEFAULT_COLOR }}
-                      />
-                      <span className="text-[11px] font-medium truncate text-slate-100">{type}</span>
-                    </div>
-                    <span className="text-[11px] font-medium tabular-nums shrink-0 text-slate-300">{count}</span>
-                  </div>
-                ))}
-
-                {canShowHeadquarters && showHeadquarters && (
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 truncate">
-                      <svg viewBox="0 0 24 24" className="w-3 h-3 shrink-0">
-                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#f59e0b" strokeWidth="0.5" />
-                      </svg>
-                      <span className="text-[11px] font-medium truncate text-slate-100">{headquarterLabel}</span>
-                    </div>
-                    <span className="text-[11px] font-medium tabular-nums shrink-0 text-slate-300">{visibleHeadquarters.length}</span>
-                  </div>
+            <div className={cn("flex items-center justify-between gap-3 px-3 py-2", isLegendOpen && "border-b border-white/10")}>
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Chú giải</span>
+              <div className="flex items-center gap-2">
+                {isLegendOpen && (
+                  <span className="text-[11px] text-slate-400">
+                    <span className="font-semibold text-slate-100 tabular-nums">{(filteredGeojson?.features?.length || 0).toLocaleString("vi-VN")}</span> camera
+                  </span>
                 )}
+                <button
+                  type="button"
+                  data-legend-toggle="true"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setIsLegendOpen((previous) => !previous);
+                  }}
+                  className="text-slate-400 hover:text-white p-0.5 rounded cursor-pointer"
+                  title={isLegendOpen ? "Thu gọn" : "Mở rộng"}
+                >
+                  {isLegendOpen ? <DownOutlined className="text-[10px]" /> : <UpOutlined className="text-[10px]" />}
+                </button>
+              </div>
+            </div>
 
-                {activeGroups.map((group) => (
-                  <div key={group.id} className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 truncate">
-                      <div
-                        className={cn("w-3 h-3 shrink-0", group.geometry === "area" ? "rounded-sm border-2 border-dashed" : "rounded-full")}
+            {isLegendOpen && (
+              <>
+                <div className="flex flex-col py-1">
+                  {visibleStats.map(([type, count]) => (
+                    <div key={type} className="flex items-center gap-2.5 px-3 py-1">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-white"
+                        style={{ backgroundColor: typeColors[type] || DEFAULT_COLOR }}
+                      />
+                      <span className="flex-1 text-xs truncate">{getTypeLabel(type)}</span>
+                      <span className="text-xs tabular-nums text-slate-400">{count.toLocaleString("vi-VN")}</span>
+                    </div>
+                  ))}
+
+                  {canShowHeadquarters && showHeadquarters && (
+                    <div className="flex items-center gap-2.5 px-3 py-1">
+                      <svg viewBox="0 0 24 24" className="w-3 h-3 shrink-0 -mx-px">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#78350f" strokeWidth="1.2" strokeLinejoin="round" />
+                      </svg>
+                      <span className="flex-1 text-xs truncate">{headquarterLabel}</span>
+                      <span className="text-xs tabular-nums text-slate-400">{visibleHeadquarters.length}</span>
+                    </div>
+                  )}
+
+                  {activeGroups.map((group) => (
+                    <div key={group.id} className="flex items-center gap-2.5 px-3 py-1">
+                      <span
+                        className={cn("w-2.5 h-2.5 shrink-0", group.geometry === "area" ? "rounded-sm border-2 border-dashed" : "rounded-full")}
                         style={group.geometry === "area" ? { borderColor: group.color } : { backgroundColor: group.color }}
                       />
-                      <span className="text-[11px] font-medium truncate text-slate-100">{group.label}</span>
+                      <span className="flex-1 text-xs truncate">{group.label}</span>
+                      <span className="text-xs tabular-nums text-slate-400">{groupGeojsonCache[group.id] ? groupObjectCounts[group.id] || 0 : "…"}</span>
                     </div>
-                    <span className="text-[11px] font-medium tabular-nums shrink-0 text-slate-300">{groupGeojsonCache[group.id] ? groupObjectCounts[group.id] || 0 : "…"}</span>
-                  </div>
-                ))}
-
-                <div className="flex items-center justify-between border-t border-white/10 pt-2 mt-1">
-                  <div className="flex items-center gap-2 truncate">
-                    <div className="w-3 h-3 rounded-full border border-white/40 shrink-0 shadow-sm bg-white/25" />
-                    <span className="text-[11px] font-bold text-slate-100 truncate">Tổng số</span>
-                  </div>
-                  <span className="text-[11px] font-bold tabular-nums shrink-0 text-white">{filteredGeojson?.features?.length || 0}</span>
+                  ))}
                 </div>
-              </div>
+
+                {isDot3 && (
+                  <div className="flex flex-col gap-1.5 px-3 py-2 border-t border-white/10">
+                    <div className="flex items-center gap-2.5">
+                      <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0 -mx-0.5">
+                        <circle cx="10" cy="10" r="9.5" fill="#ffffff" />
+                        <circle cx="10" cy="10" r="7.5" fill="none" stroke={CAMERA_TYPE_COLORS["Quan sát"]} strokeWidth="3" />
+                        <circle cx="10" cy="10" r="7.5" fill="none" stroke={CAMERA_TYPE_COLORS["AI"]} strokeWidth="3" strokeDasharray="14 33.1" transform="rotate(-90 10 10)" />
+                        <circle cx="10" cy="10" r="7.5" fill="none" stroke={CAMERA_TYPE_COLORS["PTZ"]} strokeWidth="3" strokeDasharray="5 42.1" strokeDashoffset="-14" transform="rotate(-90 10 10)" />
+                      </svg>
+                      <span className="text-[11px] leading-snug text-slate-400">Cụm camera: số ở giữa là tổng, vòng màu theo tỷ lệ từng loại</span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-slate-500 ring-2 ring-yellow-400" />
+                      <span className="text-[11px] leading-snug text-slate-400">Viền vàng: toạ độ gần đúng</span>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </Map>
