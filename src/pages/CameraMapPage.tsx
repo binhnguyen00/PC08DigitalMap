@@ -1,4 +1,4 @@
-import { Badge, ConfigProvider, Input, Select, Spin, Switch, Typography } from "antd";
+import { Badge, ConfigProvider, Input, Select, Spin, Typography } from "antd";
 import React from "react";
 
 import {
@@ -48,7 +48,6 @@ const TYPE_LABELS: Record<string, string> = {
 const TYPE_ORDER = CAMERA_TYPE_ORDER;
 
 const DEFAULT_COLOR = "#f59e0b";
-const HQ_COLOR = "#a855f7";
 
 function isPointInRing(point: [number, number], ring: [number, number][]): boolean {
   const [x, y] = point;
@@ -810,118 +809,64 @@ export function CameraMapPage() {
             </div>
           </div>
 
-          {/* Legend Panel at bottom-right */}
-          <div className="absolute bottom-4 right-4 z-20 bg-black/50 text-white backdrop-blur-md border border-white/15 shadow-2xl rounded-xl p-4 text-xs font-sans leading-relaxed w-72">
-            <div className="font-bold text-xs uppercase tracking-wider text-white border-b border-white/20 pb-1.5 mb-2.5 flex items-center gap-1.5">
-              <span className="inline-block w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-              CHÚ GIẢI
+          <div className="absolute bottom-4 right-4 z-20 w-64 rounded-lg border border-white/10 bg-slate-950/85 backdrop-blur-sm text-slate-200 select-none">
+            <div className="flex items-baseline justify-between px-3 pt-2.5 pb-2 border-b border-white/10">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Chú giải</span>
+              <span className="text-[11px] text-slate-400">
+                <span className="font-semibold text-slate-100 tabular-nums">{areaFilteredFeatures?.length || 0}</span> camera
+              </span>
             </div>
-            <div className="flex flex-col gap-2">
+
+            <div className="flex flex-col py-1">
               {stats.map(([type, count]) => {
-                const color = TYPE_COLORS[type] || DEFAULT_COLOR;
                 const visible = !hiddenTypes.has(type);
                 return (
-                  <div key={type} className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 truncate">
-                      <div
-                        className="w-3 h-3 rounded-full border border-white/40 shrink-0 shadow-sm transition-opacity"
-                        style={{ backgroundColor: color, opacity: visible ? 1 : 0.3 }}
-                      />
-                      <span className={cn("text-[11px] font-medium truncate transition-opacity", visible ? "text-slate-100" : "text-slate-400")}>{TYPE_LABELS[type] || type}</span>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Badge
-                        count={count}
-                        overflowCount={99999}
-                        style={{
-                          backgroundColor: visible ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.05)",
-                          color: visible ? "#f1f5f9" : "#64748b",
-                          boxShadow: "none",
-                          border: "1px solid rgba(255,255,255,0.1)",
-                          fontSize: "10px",
-                          height: "18px",
-                          lineHeight: "16px",
-                          minWidth: "24px",
-                        }}
-                      />
-                      <Switch
-                        size="small"
-                        checked={visible}
-                        onChange={(checked) => {
-                          setHiddenTypes((prev) => {
-                            const next = new Set(prev);
-                            if (checked) next.delete(type);
-                            else next.add(type);
-                            return next;
-                          });
-                        }}
-                        style={{ backgroundColor: visible ? color : undefined }}
-                      />
-                    </div>
-                  </div>
+                  <button
+                    key={type}
+                    type="button"
+                    title={visible ? "Bấm để ẩn" : "Bấm để hiện"}
+                    onClick={() => {
+                      setHiddenTypes((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(type)) next.delete(type);
+                        else next.add(type);
+                        return next;
+                      });
+                    }}
+                    className={cn("flex items-center gap-2.5 px-3 py-1.5 text-left hover:bg-white/5 cursor-pointer", visible ? "opacity-100" : "opacity-40")}
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-white"
+                      style={{ backgroundColor: TYPE_COLORS[type] || DEFAULT_COLOR }}
+                    />
+                    <span className={cn("flex-1 text-xs truncate", visible ? "" : "line-through")}>{TYPE_LABELS[type] || type}</span>
+                    <span className="text-xs tabular-nums text-slate-400">{count}</span>
+                  </button>
                 );
               })}
 
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 truncate">
-                  <svg viewBox="0 0 24 24" className="w-3 h-3 shrink-0" style={{ opacity: showHeadquarters ? 1 : 0.3 }}>
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#f59e0b" strokeWidth="0.5" />
-                  </svg>
-                  <span className={`text-[11px] font-medium truncate transition-opacity ${showHeadquarters ? "text-slate-100" : "text-slate-400"}`}>Trụ sở</span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <Badge
-                    count={headquarters.length}
-                    overflowCount={99999}
-                    style={{
-                      backgroundColor: showHeadquarters ? `${HQ_COLOR}33` : "rgba(255,255,255,0.05)",
-                      color: showHeadquarters ? "#d8b4fe" : "#64748b",
-                      boxShadow: "none",
-                      border: `1px solid ${showHeadquarters ? HQ_COLOR + "66" : "rgba(255,255,255,0.1)"}`,
-                      fontSize: "10px",
-                      height: "18px",
-                      lineHeight: "16px",
-                      minWidth: "24px",
-                    }}
-                  />
-                  <Switch
-                    size="small"
-                    checked={showHeadquarters}
-                    onChange={setShowHeadquarters}
-                    style={{ backgroundColor: showHeadquarters ? HQ_COLOR : undefined }}
-                  />
-                </div>
-              </div>
+              <button
+                type="button"
+                title={showHeadquarters ? "Bấm để ẩn" : "Bấm để hiện"}
+                onClick={() => setShowHeadquarters(!showHeadquarters)}
+                className={cn("flex items-center gap-2.5 px-3 py-1.5 text-left hover:bg-white/5 cursor-pointer", showHeadquarters ? "opacity-100" : "opacity-40")}
+              >
+                <svg viewBox="0 0 24 24" className="w-3 h-3 shrink-0 -mx-px">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#78350f" strokeWidth="1.2" strokeLinejoin="round" />
+                </svg>
+                <span className={cn("flex-1 text-xs truncate", showHeadquarters ? "" : "line-through")}>Trụ sở</span>
+                <span className="text-xs tabular-nums text-slate-400">{headquarters.length}</span>
+              </button>
+            </div>
 
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-3 h-3 rounded-full shrink-0 shadow-sm"
-                  style={{ background: `conic-gradient(${TYPE_COLORS["AI"]} 0 30%, ${TYPE_COLORS["Quan sát"]} 30% 80%, ${TYPE_COLORS["Tốc độ"]} 80% 90%, ${TYPE_COLORS["PTZ"]} 90% 100%)` }}
-                />
-                <span className="text-[11px] font-medium text-slate-300 truncate">Cụm điểm: màu theo tỷ lệ loại camera</span>
-              </div>
-
-              <div className="flex items-center justify-between border-t border-white/10 pt-2 mt-1">
-                <div className="flex items-center gap-2 truncate">
-                  <div className="w-3 h-3 rounded-full border border-white/40 shrink-0 shadow-sm bg-white/25" />
-                  <span className="text-[11px] font-bold text-slate-100 truncate">Tổng số</span>
-                </div>
-                <Badge
-                  count={areaFilteredFeatures?.length || 0}
-                  overflowCount={99999}
-                  style={{
-                    backgroundColor: "rgba(255, 255, 255, 0.25)",
-                    color: "#ffffff",
-                    boxShadow: "none",
-                    border: "1px solid rgba(255, 255, 255, 0.15)",
-                    fontSize: "10px",
-                    fontWeight: "bold",
-                    height: "18px",
-                    lineHeight: "16px",
-                    minWidth: "24px",
-                  }}
-                />
-              </div>
+            <div className="flex items-center gap-2.5 px-3 py-2 border-t border-white/10">
+              <svg viewBox="0 0 20 20" className="w-4 h-4 shrink-0 -mx-0.5">
+                <circle cx="10" cy="10" r="9.5" fill="#ffffff" />
+                <circle cx="10" cy="10" r="7.5" fill="none" stroke={TYPE_COLORS["Quan sát"]} strokeWidth="3" />
+                <circle cx="10" cy="10" r="7.5" fill="none" stroke={TYPE_COLORS["AI"]} strokeWidth="3" strokeDasharray="14 33.1" transform="rotate(-90 10 10)" />
+                <circle cx="10" cy="10" r="7.5" fill="none" stroke={TYPE_COLORS["PTZ"]} strokeWidth="3" strokeDasharray="5 42.1" strokeDashoffset="-14" transform="rotate(-90 10 10)" />
+              </svg>
+              <span className="text-[11px] leading-snug text-slate-400">Cụm camera: số ở giữa là tổng, vòng màu theo tỷ lệ từng loại</span>
             </div>
           </div>
         </Map>
