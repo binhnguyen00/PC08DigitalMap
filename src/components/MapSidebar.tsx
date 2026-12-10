@@ -65,14 +65,15 @@ export const SidebarCount = ({ children }: React.PropsWithChildren) => (
 );
 
 type LayerLabelProps = {
-  color: string;
+  /** Bỏ trống = không vẽ ký hiệu màu. */
+  color?: string;
   label: React.ReactNode;
   shape?: "dot" | "square" | "line" | "outline";
 };
 
 export const LayerLabel = ({ color, label, shape = "dot" }: LayerLabelProps) => (
   <span className="inline-flex min-w-0 items-center gap-2">
-    <span
+    {color && <span
       className={cn(
         "inline-block shrink-0",
         shape === "dot" && "h-3 w-3 rounded-full",
@@ -81,7 +82,7 @@ export const LayerLabel = ({ color, label, shape = "dot" }: LayerLabelProps) => 
         shape === "outline" && "h-3 w-3 rounded-sm border-2 border-dashed"
       )}
       style={shape === "outline" ? { borderColor: color } : { backgroundColor: color }}
-    />
+    />}
     <span className="truncate">{label}</span>
   </span>
 );

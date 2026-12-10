@@ -1,5 +1,5 @@
 import { App, Button, Divider, Input, Segmented, Spin, Typography } from "antd";
-import { CctvIcon, ClipboardListIcon, FileSpreadsheetIcon, LandmarkIcon } from "@animateicons/react/lucide";
+import { CctvIcon, ClipboardListIcon, FileSpreadsheetIcon, LandmarkIcon, RouteIcon } from "@animateicons/react/lucide";
 import { CopyIcon, MapPinnedIcon, Search } from "lucide-react";
 import React from "react";
 
@@ -213,15 +213,17 @@ function buildLabelPoints(geojson: GeoJSON.FeatureCollection): GeoJSON.FeatureCo
 type SurveyMode = "dot2" | "dot3";
 const DEFAULT_DOT3_GROUP_IDS = MAP_OBJECT_GROUPS.map((group) => group.id);
 
-/** Trụ sở công an của từng phường/xã, lấy từ trường tru_so_cong_an ("vĩ độ, kinh độ"). */
-function buildPoliceHeadquarters(geojson: GeoJSON.FeatureCollection): IHeadquarter[] {
-  return geojson.features.flatMap((feature, index) => {
-    const props = feature.properties ?? {};
-    const [lat, lng] = String(props.tru_so_cong_an ?? "").split(",").map((part) => Number.parseFloat(part));
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return [];
-    const name = `Công an ${String(props.loai ?? "").toLowerCase()} ${props.label}`;
-    return [{ id: index, name, lat, lng }];
-  });
+/** Vị trí lắp đặt camera đợt 3, suy từ trường `group`: nhóm không phải đường sắt/thuỷ là đường bộ. */
+const CAMERA_LOCATIONS = [
+  { id: "duong-bo", label: "Camera trên đường bộ" },
+  { id: "duong-sat", label: "Camera trên đường sắt" },
+  { id: "duong-thuy", label: "Camera trên đường thuỷ" },
+];
+
+function getCameraLocation(group: unknown): string {
+  if (group === "Đường sắt") return "duong-sat";
+  if (group === "Bến thủy nội địa") return "duong-thuy";
+  return "duong-bo";
 }
 
 function getGeoJSONBounds(geojson: any): [[number, number], [number, number]] | null {
@@ -531,6 +533,7 @@ export function CameraMapPage() {
   const [selectedHQ, setSelectedHQ] = React.useState<IHeadquarter | null>(null);
   const [headquarters, setHeadquarters] = React.useState<IHeadquarter[]>([]);
   const [hiddenTypes, setHiddenTypes] = React.useState<Set<string>>(new Set());
+  const [hiddenLocations, setHiddenLocations] = React.useState<Set<string>>(new Set());
   const [surveyMode, setSurveyMode] = React.useState<SurveyMode>("dot2");
   // "Khảo sát đợt 3": các nhóm được tích chọn, kết quả camera là hợp của các nhóm.
   const [checkedGroupIds, setCheckedGroupIds] = React.useState<string[]>(DEFAULT_DOT3_GROUP_IDS);
@@ -600,16 +603,9 @@ export function CameraMapPage() {
   }, [missingGroups.map((group) => group.id).join("|")]);
 
   const loadedActiveGroups = activeGroups.filter((group) => groupGeojsonCache[group.id]);
-  const checkedAreaGroup = isDot3
-    ? loadedActiveGroups.find((group) => group.geometry === "area")
-    : undefined;
 
-  // "Khảo sát đợt 2": trụ sở chung. "Khảo sát đợt 3": trụ sở công an của phường/xã loại 1 (nếu được tích).
-  const visibleHeadquarters = React.useMemo(() => {
-    if (!isDot3) return headquarters;
-    if (!checkedAreaGroup) return [];
-    return buildPoliceHeadquarters(groupGeojsonCache[checkedAreaGroup.id]);
-  }, [isDot3, checkedAreaGroup, groupGeojsonCache, headquarters]);
+  // Cả hai đợt khảo sát dùng chung danh sách 15 trụ sở của đợt 2.
+  const visibleHeadquarters = headquarters;
 
   const handleSurveyModeChange = React.useCallback((mode: SurveyMode) => {
     setSurveyMode(mode);
@@ -742,8 +738,22 @@ export function CameraMapPage() {
   // Mỗi đợt khảo sát có dữ liệu riêng (properties.batch). Không có batch → đợt 2.
   const areaFilteredFeatures = React.useMemo(() => {
     const batch = isDot3 ? "Đợt 3" : "Đợt 2";
-    return (data?.features ?? []).filter((feature: any) => (feature.properties?.batch ?? "Đợt 2") === batch);
-  }, [data, isDot3]);
+    return (data?.features ?? []).filter(
+      (feature: any) =>
+        (feature.properties?.batch ?? "Đợt 2") === batch &&
+        !(isDot3 && hiddenLocations.has(getCameraLocation(feature.properties?.group)))
+    );
+  }, [data, isDot3, hiddenLocations]);
+
+  const locationCounts = React.useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const feature of data?.features ?? []) {
+      if (feature.properties?.batch !== "Đợt 3") continue;
+      const location = getCameraLocation(feature.properties?.group);
+      counts[location] = (counts[location] || 0) + 1;
+    }
+    return counts;
+  }, [data]);
 
   const filteredGeojson = React.useMemo(() => {
     if (!data) return null;
@@ -809,8 +819,6 @@ export function CameraMapPage() {
     return orderedTypes.filter((type) => counts[type]).map((type) => [type, counts[type]] as [string, number]);
   }, [areaFilteredFeatures, isDot3]);
 
-  const headquarterLabel = isDot3 ? "Trụ sở công an" : "Trụ sở";
-  const canShowHeadquarters = !isDot3 || Boolean(checkedAreaGroup);
   const visibleStats = stats.filter(([type]) => !hiddenTypes.has(type));
 
   const isSearching = searchVal.trim() !== "";
@@ -914,17 +922,42 @@ export function CameraMapPage() {
               count={count.toLocaleString("vi-VN")}
             />
           ))}
-          {canShowHeadquarters && (
-            <LayerToggle
-              checked={showHeadquarters}
-              onChange={setShowHeadquarters}
-              color="#facc15"
-              label={headquarterLabel}
-              count={visibleHeadquarters.length}
-            />
-          )}
+          <LayerToggle
+            checked={showHeadquarters}
+            onChange={setShowHeadquarters}
+            color="#facc15"
+            label="Trụ sở"
+            count={visibleHeadquarters.length}
+          />
         </div>
       </SidebarSection>
+
+      {isDot3 && (
+        <>
+          <Divider className="m-0!" />
+
+          <SidebarSection icon={RouteIcon} title="Vị trí lắp đặt">
+            <div className="flex flex-col">
+              {CAMERA_LOCATIONS.map((location) => (
+                <LayerToggle
+                  key={location.id}
+                  checked={!hiddenLocations.has(location.id)}
+                  onChange={(checked) =>
+                    setHiddenLocations((previous) => {
+                      const next = new Set(previous);
+                      if (checked) next.delete(location.id);
+                      else next.add(location.id);
+                      return next;
+                    })
+                  }
+                  label={location.label}
+                  count={(locationCounts[location.id] || 0).toLocaleString("vi-VN")}
+                />
+              ))}
+            </div>
+          </SidebarSection>
+        </>
+      )}
 
       <Divider className="m-0!" />
 
@@ -1260,12 +1293,12 @@ export function CameraMapPage() {
                     </div>
                   ))}
 
-                  {canShowHeadquarters && showHeadquarters && (
+                  {showHeadquarters && (
                     <div className="flex items-center gap-2.5 px-3 py-1">
                       <svg viewBox="0 0 24 24" className="w-3 h-3 shrink-0 -mx-px">
                         <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#facc15" stroke="#78350f" strokeWidth="1.2" strokeLinejoin="round" />
                       </svg>
-                      <span className="flex-1 text-xs truncate">{headquarterLabel}</span>
+                      <span className="flex-1 text-xs truncate">Trụ sở</span>
                       <span className="text-xs tabular-nums text-slate-400">{visibleHeadquarters.length}</span>
                     </div>
                   )}
