@@ -52,6 +52,7 @@ import {
   CLUSTER_IMAGE_EXPRESSION,
   registerClusterImageHandler,
 } from "@/libs/cameraCluster";
+import { computeSpreadCoordinates } from "@/libs/cameraSpread";
 
 // Đợt 2 giữ bảng màu cũ; Đợt 3 (Phương án 2) dùng 4 loại AI / Quan sát / Tốc độ / PTZ.
 const DOT2_TYPE_COLORS: Record<string, string> = {
@@ -342,11 +343,13 @@ function CameraMapLayers({
           // Rê chuột vào camera → phóng to để biết đang trỏ vào điểm nào.
           "circle-radius": [
             "interpolate", ["linear"], ["zoom"],
-            10, ["case", ["boolean", ["feature-state", "hover"], false], 9, 6],
-            15, ["case", ["boolean", ["feature-state", "hover"], false], 12, 9],
+            10, ["case", ["boolean", ["feature-state", "hover"], false], 6, 3.5],
+            15, ["case", ["boolean", ["feature-state", "hover"], false], 8, 5.5],
+            18, ["case", ["boolean", ["feature-state", "hover"], false], 10, 7],
+            20, ["case", ["boolean", ["feature-state", "hover"], false], 11, 8],
           ],
           "circle-color": colorExpression,
-          "circle-stroke-width": ["case", ["boolean", ["feature-state", "hover"], false], 2.5, 1.5],
+          "circle-stroke-width": ["case", ["boolean", ["feature-state", "hover"], false], 2, 1],
           // Toạ độ gần đúng (chưa khảo sát chính xác) → viền vàng.
           "circle-stroke-color": ["case", ["boolean", ["get", "approximate"], false], "#facc15", "#ffffff"],
         },
@@ -755,6 +758,12 @@ export function CameraMapPage() {
     return counts;
   }, [data]);
 
+  // Toạ độ hiển thị của các camera trùng/sát nhau (tính trên toàn bộ dữ liệu để vị trí không đổi khi lọc).
+  const spreadCoordinates = React.useMemo(
+    () => (data ? computeSpreadCoordinates(data.features as any) : new globalThis.Map<string | number, [number, number]>()),
+    [data]
+  );
+
   const filteredGeojson = React.useMemo(() => {
     if (!data) return null;
 
@@ -783,6 +792,18 @@ export function CameraMapPage() {
 
     return { ...data, features };
   }, [data, areaFilteredFeatures, searchVal, hiddenTypes]);
+
+  // Bản dùng để vẽ lên bản đồ: thay toạ độ của camera bị chồng bằng toạ độ đã tách.
+  const displayGeojson = React.useMemo(() => {
+    if (!filteredGeojson) return null;
+    return {
+      ...filteredGeojson,
+      features: filteredGeojson.features.map((f: any) => {
+        const coordinates = spreadCoordinates.get(f.properties.id);
+        return coordinates ? { ...f, geometry: { ...f.geometry, coordinates } } : f;
+      }),
+    };
+  }, [filteredGeojson, spreadCoordinates]);
 
   const searchResults = React.useMemo(() => {
     if (!areaFilteredFeatures || !searchVal.trim()) return [];
@@ -1020,7 +1041,7 @@ export function CameraMapPage() {
             zoom: 11,
           }}
           minZoom={1}
-          maxZoom={16}
+          maxZoom={20}
           styles={getBasemapStyles(basemap)}
         >
           <MapControls className={cn(selectedCamera && "lg:right-97!")} position="top-right" showFullscreen showExport showLocate />
@@ -1106,7 +1127,7 @@ export function CameraMapPage() {
           ))}
 
           <CameraMapLayers
-            geojson={filteredGeojson}
+            geojson={displayGeojson}
             typeColors={typeColors}
             clustered={isDot3}
             onCameraClick={handleCameraSelect}
@@ -1198,8 +1219,8 @@ export function CameraMapPage() {
           {selectedCamera && (
             <MapMarker
               key={`selected-camera-${selectedCamera.properties.id}`}
-              longitude={selectedCamera.coordinates[0]}
-              latitude={selectedCamera.coordinates[1]}
+              longitude={(spreadCoordinates.get(selectedCamera.properties.id) ?? selectedCamera.coordinates)[0]}
+              latitude={(spreadCoordinates.get(selectedCamera.properties.id) ?? selectedCamera.coordinates)[1]}
               onClick={(e) => {
                 e.stopPropagation();
               }}

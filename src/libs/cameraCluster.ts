@@ -29,8 +29,8 @@ export const CLUSTER_IMAGE_EXPRESSION = [
 export function createClusterDonutImage(counts: number[]): ImageData {
   const pixelRatio = 2;
   const total = counts.reduce((sum, count) => sum + count, 0);
-  const radius = total >= 50 ? 22 : total >= 20 ? 19 : total >= 10 ? 17 : 15;
-  const ringWidth = 5;
+  const radius = total >= 50 ? 18 : total >= 20 ? 16 : total >= 10 ? 14 : 12;
+  const ringWidth = 4;
   const size = (radius + 2) * 2 * pixelRatio;
 
   const canvas = document.createElement("canvas");
@@ -61,7 +61,7 @@ export function createClusterDonutImage(counts: number[]): ImageData {
   });
 
   context.fillStyle = "#1e3a8a";
-  context.font = `bold ${total >= 100 ? 11 : 12}px sans-serif`;
+  context.font = `bold ${total >= 100 ? 9 : 10}px sans-serif`;
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.fillText(String(total), center, center + 0.5);
