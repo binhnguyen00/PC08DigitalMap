@@ -109507,8 +109507,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          106.336841,
-          20.938855
+          106.337007,
+          20.937777
         ]
       },
       "properties": {
@@ -109524,7 +109524,7 @@
         "surveyType": "giám sát",
         "approximate": false,
         "note": "PTZ toàn cảnh vòng xuyến (01 cột riêng)",
-        "description": "Vị trí: vòng xuyến trần hưng đạo, bạch đằng, phố tam giang, Phường Hải Dương; Toạ độ: 20.938855, 106.336841; Hướng: ; Ghi chú: PTZ toàn cảnh vòng xuyến (01 cột riêng)"
+        "description": "Vị trí: vòng xuyến trần hưng đạo, bạch đằng, phố tam giang, Phường Hải Dương; Toạ độ: 20.937777, 106.337007; Hướng: ; Ghi chú: PTZ toàn cảnh vòng xuyến (01 cột riêng)"
       }
     },
     {

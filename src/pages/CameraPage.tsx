@@ -1,4 +1,4 @@
-import { App, Button, Divider, Input, Segmented, Spin, Typography } from "antd";
+import { App, Button, Input, Segmented, Spin, Typography } from "antd";
 import { CctvIcon, ClipboardListIcon, FileSpreadsheetIcon, LandmarkIcon, RouteIcon } from "@animateicons/react/lucide";
 import { CopyIcon, MapPinnedIcon, Search } from "lucide-react";
 import React from "react";
@@ -217,9 +217,9 @@ const DEFAULT_DOT3_GROUP_IDS = MAP_OBJECT_GROUPS.map((group) => group.id);
 
 /** Vị trí lắp đặt camera đợt 3, suy từ trường `group`: nhóm không phải đường sắt/thuỷ là đường bộ. */
 const CAMERA_LOCATIONS = [
-  { id: "duong-bo", label: "Camera trên đường bộ" },
-  { id: "duong-sat", label: "Camera trên đường sắt" },
-  { id: "duong-thuy", label: "Camera trên đường thuỷ" },
+  { id: "duong-bo", label: "Đường bộ" },
+  { id: "duong-sat", label: "Đường sắt" },
+  { id: "duong-thuy", label: "Đường thuỷ" },
 ];
 
 function getCameraLocation(group: unknown): string {
@@ -881,13 +881,8 @@ export function CameraMapPage() {
       )}
     </section>
   ) : (
-    <>
-      <SidebarSection
-        icon={ClipboardListIcon}
-        title="Đợt khảo sát"
-        description={isDot3 ? "Chỉ hiển thị camera của đợt khảo sát 3" : undefined}
-        extra={isDot3 && isLoadingGroup ? <Spin size="small" /> : undefined}
-      >
+    <div className="flex flex-col gap-6">
+      <SidebarSection icon={ClipboardListIcon} title="Đợt khảo sát">
         <Segmented<SurveyMode>
           block
           value={surveyMode}
@@ -897,28 +892,7 @@ export function CameraMapPage() {
             { value: "dot3", label: "Đợt 3" },
           ]}
         />
-        {isDot3 && (
-          <div className="flex flex-col">
-            {MAP_OBJECT_GROUPS.map((group) => (
-              <LayerToggle
-                key={group.id}
-                checked={checkedGroupIds.includes(group.id)}
-                onChange={(checked) =>
-                  setCheckedGroupIds((previous) =>
-                    checked ? [...previous, group.id] : previous.filter((id) => id !== group.id)
-                  )
-                }
-                shape={group.geometry === "area" ? "outline" : "line"}
-                color={group.color}
-                label={group.label}
-                count={groupGeojsonCache[group.id] ? groupObjectCounts[group.id] || 0 : undefined}
-              />
-            ))}
-          </div>
-        )}
       </SidebarSection>
-
-      <Divider className="m-0!" />
 
       <SidebarSection icon={CctvIcon} title="Camera" extra={<SidebarCount>{visibleCameraCount.toLocaleString("vi-VN")}</SidebarCount>}>
         <div className="flex flex-col">
@@ -940,58 +914,62 @@ export function CameraMapPage() {
                 })
               }
               color={typeColors[type] || DEFAULT_COLOR}
-              label={getTypeLabel(type)}
+              label={getTypeLabel(type).replace(/^Camera /, "")}
               count={count.toLocaleString("vi-VN")}
             />
           ))}
-          <LayerToggle
-            checked={showHeadquarters}
-            onChange={setShowHeadquarters}
-            color="#facc15"
-            label="Trụ sở"
-            count={visibleHeadquarters.length}
-          />
         </div>
       </SidebarSection>
 
       {isDot3 && (
-        <>
-          <Divider className="m-0!" />
-
-          <SidebarSection icon={RouteIcon} title="Vị trí lắp đặt">
-            <div className="flex flex-col">
-              {CAMERA_LOCATIONS.map((location) => (
-                <LayerToggle
-                  key={location.id}
-                  checked={!hiddenLocations.has(location.id)}
-                  onChange={(checked) =>
-                    setHiddenLocations((previous) => {
-                      const next = new Set(previous);
-                      if (checked) next.delete(location.id);
-                      else next.add(location.id);
-                      return next;
-                    })
-                  }
-                  label={location.label}
-                  count={(locationCounts[location.id] || 0).toLocaleString("vi-VN")}
-                />
-              ))}
-            </div>
-          </SidebarSection>
-        </>
+        <SidebarSection icon={RouteIcon} title="Vị trí lắp đặt">
+          <div className="flex flex-col">
+            {CAMERA_LOCATIONS.map((location) => (
+              <LayerToggle
+                key={location.id}
+                checked={!hiddenLocations.has(location.id)}
+                onChange={(checked) =>
+                  setHiddenLocations((previous) => {
+                    const next = new Set(previous);
+                    if (checked) next.delete(location.id);
+                    else next.add(location.id);
+                    return next;
+                  })
+                }
+                label={location.label}
+                count={(locationCounts[location.id] || 0).toLocaleString("vi-VN")}
+              />
+            ))}
+          </div>
+        </SidebarSection>
       )}
 
-      <Divider className="m-0!" />
-
-      <SidebarSection icon={LandmarkIcon} title="Ranh giới">
+      <SidebarSection icon={LandmarkIcon} title="Địa bàn" extra={isDot3 && isLoadingGroup ? <Spin size="small" /> : undefined}>
         <div className="flex flex-col">
           <LayerToggle
-            checked={showCityBoundary}
-            onChange={(checked) => useMapSidebarStore.setState({ showCityBoundary: checked })}
-            shape="outline"
-            color="#64748b"
-            label="Thành phố Hải Phòng"
+            checked={showHeadquarters}
+            onChange={setShowHeadquarters}
+            shape="star"
+            color="#facc15"
+            label="Trụ sở"
+            count={visibleHeadquarters.length}
           />
+          {isDot3 &&
+            MAP_OBJECT_GROUPS.map((group) => (
+              <LayerToggle
+                key={group.id}
+                checked={checkedGroupIds.includes(group.id)}
+                onChange={(checked) =>
+                  setCheckedGroupIds((previous) =>
+                    checked ? [...previous, group.id] : previous.filter((id) => id !== group.id)
+                  )
+                }
+                shape={group.geometry === "area" ? "outline" : "line"}
+                color={group.color}
+                label={group.label}
+                count={groupGeojsonCache[group.id] ? groupObjectCounts[group.id] || 0 : undefined}
+              />
+            ))}
           {!isDot3 && boundaryGroup && (
             <LayerToggle
               checked={showBoundary}
@@ -1001,20 +979,23 @@ export function CameraMapPage() {
               label={boundaryGroup.label}
             />
           )}
+          <LayerToggle
+            checked={showCityBoundary}
+            onChange={(checked) => useMapSidebarStore.setState({ showCityBoundary: checked })}
+            shape="outline"
+            color="#64748b"
+            label="Thành phố Hải Phòng"
+          />
         </div>
       </SidebarSection>
 
-      <Divider className="m-0!" />
-
-      <BasemapSection />
-    </>
+      <BasemapSection inline />
+    </div>
   );
 
   const sidebarFooter = (
     <Button
       block
-      color="green"
-      variant="solid"
       icon={<FileSpreadsheetIcon size={16} />}
       loading={isExporting}
       disabled={isDot3 && !filteredGeojson?.features?.length}
